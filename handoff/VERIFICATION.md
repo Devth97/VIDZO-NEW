@@ -1,5 +1,18 @@
 # Verification log
 
+## 29 November 2026 — Slice 1 follow-up: product comparison in the browser (Claude)
+
+Closes the "not verified" gap recorded for Slice 1 on 28 November. No code changes were needed.
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | Passed: 91 tests, 5 skipped |
+| Browser, demo mode, 1440 px | Fresh sample → Brand & brief: uploaded a generated 600×800 PNG product photo and filled all four fidelity notes. Storyboard showed "Your product, as supplied" with the photo and notes. Frame quote listed three 5 cr items, a 15-credit ceiling, 300 available / 0 held / 285 after hold and the three failure/redraw outcomes; confirmed (simulated credits) and received three labelled placeholder frames |
+| Approval gate | All three Approve buttons stayed disabled until each scene's "The product matches my photos" check was ticked; ticking scene 1 enabled only scene 1 |
+| Keyboard only | Enter on "Compare with your product photos" opened the photo and all four notes (rendered on toggle, ~1 s in the dev server); Tab reached the check, Space ticked it, Enter on Approve approved scene 1; counter read 1/3 approved and the project saved |
+| 360 px | Scene card, comparison, check and Approve/Redraw controls stack without horizontal overflow |
+| Not verified | Live mode with real pricing, wallet holds and provider frames |
+
 ## 28 November 2026 — Slice 3 part 1: media worker (Claude)
 
 | Check | Result |
