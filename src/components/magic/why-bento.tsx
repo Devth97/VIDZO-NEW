@@ -1,8 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check, Lock, ShieldCheck, ImageIcon, Undo2 } from 'lucide-react';
-import { SpotlightCard } from './spotlight-card';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { ArrowRight, Check, Lock, ShieldCheck, ImageIcon } from 'lucide-react';
 import { NumberTicker } from './number-ticker';
 import { Shot } from '../hero-reel';
 
@@ -28,31 +27,54 @@ function SceneSwap() {
   </div>)}</div>;
 }
 
-export function WhyBento() {
-  return <MotionConfig reducedMotion="user"><div className="bento">
-    <SpotlightCard className="bento-wide">
-      <div className="flex items-center gap-4" aria-hidden="true">
-        <div className="relative aspect-[9/16] w-20 rounded-xl border border-dashed border-[#a59c80] bg-[repeating-linear-gradient(135deg,#f6efdc_0_8px,#fffdf6_8px_9px)]"><span className="absolute left-1.5 top-1.5 rounded-full bg-paper px-1.5 font-mono text-[11px]">ref</span></div>
-        <motion.span animate={{ x: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}><ArrowRight/></motion.span>
-        <div className="relative aspect-[9/16] w-20 overflow-hidden rounded-xl border-[1.5px] border-ink bg-peach shadow-[3px_4px_0_#e4dcc4]"><Shot shot="light"/><span className="absolute left-1.5 top-1.5 rounded-full bg-paper px-1.5 font-mono text-[11px]">yours</span></div>
-      </div>
-      <h3>Reference in, original out</h3><p>We study the concept of an authorized reference: the hook, pacing and shots. Then you build a new ad with your product, your cast and your words.</p>
-    </SpotlightCard>
-    <SpotlightCard><ApprovalTicks/><h3>Approve frame by frame</h3><p>Nothing moves to video until every storyboard frame has your approval.</p></SpotlightCard>
-    <SpotlightCard>
-      <p className="m-0 font-mono text-[11px] text-muted" aria-hidden="true">3 frames × 5 credits</p>
-      <p className="m-0 text-5xl font-medium tracking-tight"><NumberTicker value={15}/><span className="ml-2 text-sm text-muted">credits</span></p>
-      <h3>A quote before you spend</h3><p>See the model, resolution and maximum credits, then confirm. Technical failures release unsettled credits.</p>
-    </SpotlightCard>
-    <SpotlightCard><SceneSwap/><h3><Undo2 size={18} className="mr-1.5 inline align-[-3px]"/>Redo one scene</h3><p>Change a scene and only that scene is redone. The rest keep their approved work.</p></SpotlightCard>
-    <SpotlightCard>
-      <ul className="m-0 grid list-none gap-2 p-0 text-sm">
-        {[[Lock, 'Private storage, no public gallery'], [ImageIcon, 'Your product photos and logo stay exact'], [ShieldCheck, 'You review likeness and claims']].map(([Icon, t]) => {
-          const I = Icon as typeof Lock;
-          return <li key={t as string} className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2"><I size={16} className="shrink-0 text-olive"/>{t as string}</li>;
-        })}
-      </ul>
-      <h3>Private by default</h3><p>Your references, products and drafts live in your private workspace.</p>
-    </SpotlightCard>
+function RefToOriginal() {
+  return <div className="flex items-center gap-5" aria-hidden="true">
+    <div className="relative aspect-[9/16] w-28 rounded-2xl border border-dashed border-[#a59c80] bg-[repeating-linear-gradient(135deg,#f6efdc_0_8px,#fffdf6_8px_9px)]"><span className="absolute left-2 top-2 rounded-full bg-paper px-2 font-mono text-[11px]">reference</span></div>
+    <motion.span animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}><ArrowRight size={28}/></motion.span>
+    <div className="relative aspect-[9/16] w-28 overflow-hidden rounded-2xl border-[1.5px] border-ink bg-peach shadow-[4px_5px_0_#25291f]"><Shot shot="light"/><span className="absolute left-2 top-2 rounded-full bg-paper px-2 font-mono text-[11px]">yours</span></div>
+  </div>;
+}
+
+function Quote() {
+  return <div className="rounded-2xl border-[1.5px] border-ink bg-paper p-5 shadow-[4px_5px_0_#25291f]" aria-hidden="true">
+    <p className="m-0 font-mono text-[11px] text-muted">3 frames × 5 credits</p>
+    <p className="m-0 text-6xl font-medium tracking-tight"><NumberTicker value={15}/><span className="ml-2 text-base text-muted">credits</span></p>
+    <p className="m-0 mt-2 inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 text-sm font-semibold outline outline-[1.5px] outline-ink"><Lock size={14}/>Approve quote</p>
+  </div>;
+}
+
+function Private() {
+  return <ul className="m-0 grid list-none gap-2 p-0 text-sm" aria-hidden="true">
+    {[[Lock, 'Private storage, no public gallery'], [ImageIcon, 'Your product photos and logo stay exact'], [ShieldCheck, 'You review likeness and claims']].map(([Icon, t]) => {
+      const I = Icon as typeof Lock;
+      return <li key={t as string} className="flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2.5"><I size={16} className="shrink-0 text-olive"/>{t as string}</li>;
+    })}
+  </ul>;
+}
+
+const panels = [
+  { tone: 'peach', kicker: '01', title: 'Reference in, original out', body: 'We study the concept of an authorized reference: the hook, pacing and shots. Then you build a new ad with your product, your cast and your words.', Visual: RefToOriginal },
+  { tone: 'lavender', kicker: '02', title: 'Approve frame by frame', body: 'Nothing moves to video until every storyboard frame has your approval. Lock the ones you love.', Visual: ApprovalTicks },
+  { tone: 'butter', kicker: '03', title: 'A quote before you spend', body: 'See the model, resolution and maximum credits, then confirm. Technical failures release unsettled credits.', Visual: Quote },
+  { tone: 'sage', kicker: '04', title: 'Redo one scene, not the story', body: 'Change a scene and only that scene is redone. Everything else keeps its approved work, privately in your workspace.', Visual: () => <div className="grid gap-4"><SceneSwap/><Private/></div> },
+];
+
+/** Sticky cards that stack and shrink as you scroll (prompt pack: 3D Portfolio "card stacking" with useScroll + useTransform). */
+function StackCard({ i, total, progress, panel }: { i: number; total: number; progress: MotionValue<number>; panel: typeof panels[number] }) {
+  const scale = useTransform(progress, [i / total, 1], [1, 1 - (total - 1 - i) * .045]);
+  const { Visual } = panel;
+  return <div className="stack-slot">
+    <motion.article className={'stack-card tone-' + panel.tone} style={{ scale, top: `calc(104px + ${i * 22}px)` }}>
+      <div className="stack-copy"><span className="stack-kicker">{panel.kicker}</span><h3>{panel.title}</h3><p>{panel.body}</p></div>
+      <div className="stack-visual"><Visual/></div>
+    </motion.article>
+  </div>;
+}
+
+export function WhyStack() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  return <MotionConfig reducedMotion="user"><div ref={ref} className="why-stack">
+    {panels.map((p, i) => <StackCard key={p.title} i={i} total={panels.length} progress={scrollYProgress} panel={p}/>)}
   </div></MotionConfig>;
 }

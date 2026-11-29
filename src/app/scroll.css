@@ -1,0 +1,54 @@
+/* Scroll layer. Techniques from the AI Website Prompt Packs (Mindloop, Neuralyn, 3D Portfolio, Portfolio Cosmic),
+   rebuilt with Motion and native CSS scroll-driven animations in the VIDZO palette. */
+
+/* Reading progress under the header */
+.scroll-progress{position:absolute;inset:auto 0 0 0;block-size:3px;background:linear-gradient(90deg,#4f6b22,#d8fb64);transform-origin:0 50%;pointer-events:none}
+.public-header-bar{position:sticky}
+
+/* Manifesto: words light up as you scroll */
+.manifesto{max-inline-size:1100px;margin-inline:auto;padding-block:120px 96px;text-align:start}
+.manifesto .eyebrow{margin-block-end:24px}
+.scroll-words{margin:0;font-family:var(--heading);font-size:clamp(1.75rem,1.1rem + 2.6vw,3.5rem);line-height:1.18;font-weight:500;letter-spacing:-.035em;color:var(--ink);text-wrap:pretty}
+.scroll-word{display:inline-block;margin-inline-end:.26em}
+.scroll-word.is-accent{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:#4f6b22}
+
+/* Sticky stacking cards */
+.why-stack{position:relative}
+.stack-slot{block-size:78vh;min-block-size:520px;display:flex;align-items:flex-start}
+.stack-slot:last-child{block-size:auto;min-block-size:0}
+.stack-card{position:sticky;inline-size:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;min-block-size:440px;padding:48px 56px;border:1.5px solid var(--ink);border-radius:32px;transform-origin:50% 0;box-shadow:0 -1px 0 #ffffff80 inset,6px 8px 0 #25291f14,0 30px 60px -40px #25291f66}
+.stack-card.tone-peach{background:#ffe9cc}.stack-card.tone-lavender{background:#ece2fb}.stack-card.tone-butter{background:#fff1b8}.stack-card.tone-sage{background:#e1ebc4}
+.stack-kicker{display:inline-grid;place-items:center;inline-size:48px;block-size:48px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);font-family:var(--mono);font-size:.875rem;box-shadow:var(--raise)}
+.stack-copy h3{margin:24px 0 12px;font-size:clamp(1.75rem,1.2rem + 1.8vw,2.75rem);font-weight:600;letter-spacing:-.04em;line-height:1.08}
+.stack-copy p{margin:0;max-inline-size:440px;font-size:1rem;line-height:1.75;color:#4d5244}
+.stack-visual{display:grid;place-items:center}
+.stack-visual .w-14{inline-size:5.5rem}
+
+/* Native scroll-driven reveals and parallax: progressive enhancement, skipped for reduced motion. */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .editorial-home .playful-head,.editorial-home .editorial-faq>div:first-child,.price-preview>div:first-child{animation:rise-in linear both;animation-timeline:view();animation-range:entry 5% cover 28%}
+    .format-card,.faq details,.price-preview-card,.video-showcase article,.reference-workflow article{animation:rise-in linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+    .editorial-final{animation:scale-in linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    .hero-art-studio{animation:drift-up linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+    .hero-art-lifestyle{animation:drift-up-slow linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+    .entry-heading{animation:hero-out linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+    .feature-ticker{animation:fade-band linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  }
+}
+@keyframes rise-in{from{opacity:0;transform:translateY(48px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes scale-in{from{opacity:.3;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes drift-up{to{translate:0 -150px}}
+@keyframes drift-up-slow{to{translate:0 -70px}}
+@keyframes hero-out{to{opacity:.2;translate:0 -40px;scale:.97}}
+@keyframes fade-band{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+@media(max-width:900px){
+  .stack-card{grid-template-columns:1fr;gap:28px;padding:32px 28px;min-block-size:0;border-radius:24px}
+}
+@media(max-width:767px){
+  .manifesto{padding-block:72px 56px}
+  .stack-slot{block-size:auto;min-block-size:0;margin-block-end:16px}
+  .stack-card{position:relative;top:auto!important;transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){.stack-card{position:relative;top:auto!important;transform:none!important}.stack-slot{block-size:auto;min-block-size:0;margin-block-end:16px}}

@@ -13,6 +13,7 @@ import './astryx-theme.css';
 import './tailwind.css';
 import './playful.css';
 import './magic.css';
+import './scroll.css';
 import './review.css';
 import './video-showcase.css';
 import './reference-workflow.css';

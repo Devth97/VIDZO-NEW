@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useWorkspace } from './workspace-provider';
 import { Wordmark } from './ui';
+import { ScrollProgress } from './magic/scroll-progress';
 
 export function PublicFrame({ children }: { children: ReactNode }) {
   const { mode, signedOut, ready, email } = useWorkspace();
@@ -34,7 +35,7 @@ export function PublicFrame({ children }: { children: ReactNode }) {
         {!inStudio && <Link href="/signin">Sign in</Link>}
         <Link className="button primary shimmer" href={inStudio ? '/projects' : '/projects?new=1'}>{inStudio ? 'Open your studio' : 'Start a free draft'}<ArrowUpRight size={16}/></Link>
       </nav>
-    </header></div>
+    </header><ScrollProgress/></div>
     <main id="content" tabIndex={-1}>{children}</main>
     <footer className="public-footer"><div className="footer-brand"><Link href="/" aria-label="Vidzo home"><Wordmark/></Link><p>Your product. Your perspective.</p><small>© {new Date().getFullYear()} VIDZO · Private beta</small></div><div><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/pricing#refunds">Refunds</Link><Link href="/support">Support</Link></div></footer>
   </div>;

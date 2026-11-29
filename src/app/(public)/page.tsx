@@ -4,7 +4,8 @@ import { StepTimeline } from '@/components/effects/step-timeline';
 import { ReferenceWorkflow } from '@/components/reference-workflow';
 import { FeatureTicker } from '@/components/feature-ticker';
 import { FormatLibrary } from '@/components/format-library';
-import { WhyBento } from '@/components/magic/why-bento';
+import { WhyStack } from '@/components/magic/why-bento';
+import { ScrollWords } from '@/components/magic/scroll-words';
 import { GridPattern } from '@/components/magic/grid-pattern';
 import { CreativeWorkspace } from '@/components/creative-workspace';
 import { CreativePlayground } from '@/components/creative-playground';
@@ -25,12 +26,13 @@ export default function Home() {
   return <div className="editorial-home workspace-home">
     <CreativeWorkspace/>
     <FeatureTicker/>
+    <section className="manifesto" aria-label="What VIDZO is for"><p className="eyebrow">Why we built it</p><ScrollWords text="Most AI ad tools hand you a finished video and a bill. VIDZO hands you the decisions: a reference you are allowed to use, the product you actually sell, every frame and every credit, before anything is made." accent={['decisions', 'before', 'anything']}/></section>
     <CreativePlayground/>
     <section className="editorial-section formats-section" id="formats"><div className="playful-head"><p className="eyebrow">Ad formats</p><h2>Start from a structure<br/><em>that already works.</em></h2><p>Pick a format to fill in your brief with its scenes. Every line stays editable, and you bring the product, the reference and the direction.</p></div>
       <FormatLibrary/>
     </section>
     <section className="editorial-section why-section" id="why"><div className="playful-head"><p className="eyebrow">Why VIDZO</p><h2>Creative control,<br/><em>without the guesswork.</em></h2><p>Everything you approve, everything you spend and everything you change is visible before it happens.</p></div>
-      <WhyBento/>
+      <WhyStack/>
     </section>
     <ReferenceWorkflow/>
     <section className="editorial-section playful-steps" id="how"><div className="playful-head"><p className="eyebrow">How the studio works</p><h2>Reference. Direction.<br/><em>Review.</em></h2><p>Keep the reference, product, brief and scene decisions together in one project. Nothing is generated until you approve a quote.</p></div>
