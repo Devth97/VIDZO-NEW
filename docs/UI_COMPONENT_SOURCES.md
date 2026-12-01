@@ -24,4 +24,4 @@ The hero now states the 10–15 second ad scope, explains scene and price review
 
 Validation: real Chrome checks at nine widths including 320px, imagery decoded successfully, no artwork/composer overlap, mobile CTA preserves the entered brief, existing desktop/mobile accessibility scans pass. A/B testing and actual conversion measurement have not been performed.
 
-The lifestyle artwork was subsequently corrected for hand anatomy. Its active files are `citrus-lifestyle-v2-{240,480}.webp`, using a simple five-digit side grip; the malformed first version was removed from public assets.
+On 1 December 2026 the user rejected both hand-held versions. The active second artwork is now `citrus-tabletop-{240,480}.webp`: a completely new three-quarter overhead cafe tabletop composition with no people or hands. The rejected hand-held derivatives were removed from public assets.
