@@ -1,0 +1,22 @@
+@font-face{font-family:'Vidzo Sans';font-style:italic;font-weight:400;font-display:swap;src:url('/fonts/landing/dm-sans-italic-400.ttf') format('truetype')}
+@font-face{font-family:'Vidzo Sans';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/landing/dm-sans-normal-400.ttf') format('truetype')}
+@font-face{font-family:'Vidzo Sans';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/landing/dm-sans-normal-500.ttf') format('truetype')}
+@font-face{font-family:'Vidzo Sans';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/landing/dm-sans-normal-600.ttf') format('truetype')}
+@font-face{font-family:'Vidzo Sans';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/landing/dm-sans-normal-700.ttf') format('truetype')}
+@font-face{font-family:'Vidzo Script';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/landing/playball-normal-400.ttf') format('truetype')}
+/* Rounded sans-serif type and a flowing script accent, inspired by the supplied reference. */
+.public-frame{--heading:'Vidzo Sans','DM Sans',Arial,sans-serif;--body:'Vidzo Sans','DM Sans',Arial,sans-serif;font-family:var(--body);font-size-adjust:.52}
+.public-frame :is(h1,h2,h3,h4,button,input,textarea,select){font-family:var(--heading)}
+.public-frame .public-header nav{font-size:.9375rem;letter-spacing:-.015em}
+.public-frame .focused-hero-copy h1{font-family:var(--heading);font-weight:700;letter-spacing:-.055em;line-height:1.12}
+.public-frame .focused-hero-copy .hero-heading-soft{font-family:var(--heading);font-weight:400;font-style:italic;color:#555b60;letter-spacing:-.055em;line-height:1.16}
+.public-frame .landing-focused :is(h1,h2) em,.public-frame .starting-page h1 em{font-family:'Vidzo Script','Brush Script MT',cursive;font-weight:400;font-style:normal;font-size:1.17em;font-size-adjust:none;letter-spacing:-.018em;color:#315d41;line-height:1.1}
+.public-frame .focused-section-heading h2,.public-frame .focused-price h2,.public-frame .focused-faq h2{font-family:var(--heading);font-weight:600;letter-spacing:-.045em;line-height:1.2}
+.public-frame .focused-hero-copy>p:not(.entry-kicker){font-family:var(--body);font-weight:400;line-height:1.7;letter-spacing:-.015em;color:#62666b}
+.public-frame .focused-section-heading>p{font-size:.9375rem;letter-spacing:-.01em;color:#62666b}
+.public-frame .live-format-copy h3{font-weight:600;letter-spacing:-.025em}
+.public-frame .landing-focused .compact-video-showcase h2{font-weight:600;line-height:1.3}
+.public-frame .process-particle-heading{font-family:var(--heading)}
+.public-frame .button{font-family:var(--heading);font-weight:600;letter-spacing:-.015em}
+@supports not (font-size-adjust:.52){.public-frame{line-height:1.55}.public-frame .focused-hero-copy h1{line-height:1.15}}
+@media(max-width:700px){.public-frame .focused-hero-copy h1{font-size:clamp(2.4rem,1.5rem + 4vw,3.5rem)}.public-frame .focused-hero-copy>p:not(.entry-kicker){font-size:.9375rem}.public-frame .focused-section-heading>p{font-size:.875rem}}

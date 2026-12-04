@@ -23,6 +23,7 @@ import './creative-motion.css';
 import './hero-campaign.css';
 import './format-library.css';
 import './landing-focused.css';
+import './public-typography.css';
 import './luxe.css';
 import { DesignSystem } from '@/components/design-system';
 
