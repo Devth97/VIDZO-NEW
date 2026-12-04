@@ -28,6 +28,10 @@ export function simulatedProvider(opts: { delayMs?: number; failKinds?: Provider
       return { state: 'completed' };
     },
     async result(_requestId, task) {
+      if (task.kind === 'ad') {
+        const manifest = { disclosure: 'Render manifest from the local test backend. No MP4 was rendered: set MEDIA_WORKER_URL and MEDIA_WORKER_TOKEN to render real ads.', template: task.ad?.template, variables: task.ad?.variables, target: { width: 1080, height: 1920, fps: 30 }, createdAt: new Date().toISOString() };
+        return { bytes: new TextEncoder().encode(JSON.stringify(manifest, null, 2)), mime: 'application/json', placeholder: true, name: `ad-${task.ad?.template ?? 'template'}-manifest.json` };
+      }
       if (task.kind === 'export') {
         const manifest = {
           disclosure: 'Assembly manifest from the local test backend. No MP4 was rendered and no AI video exists.',

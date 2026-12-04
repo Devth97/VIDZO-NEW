@@ -8,7 +8,7 @@ export const steps = ['Reference', 'Analysis', 'Characters', 'Brand & brief', 'S
  * local-test files that were NOT produced by an AI model; the UI must label them.
  * Storage object keys never leave the server, so they are not part of this schema.
  */
-export const assetKinds = ['reference', 'product', 'logo', 'frame', 'character', 'clip', 'export'] as const;
+export const assetKinds = ['reference', 'product', 'logo', 'frame', 'character', 'clip', 'export', 'ad'] as const;
 export const uploadKinds = ['reference', 'product', 'logo'] as const;
 export const videoMimes = ['video/mp4', 'video/quicktime'] as const;
 export const imageMimes = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -109,7 +109,7 @@ export type ProjectStatus = Project['status'];
 export type Tier = 'professional' | 'premium';
 export const quoteScopes = ['frame', 'characters', 'character', 'video', 'scene', 'export'] as const;
 export type QuoteScope = typeof quoteScopes[number];
-export type QuoteTask = { taskId: string; kind: 'frame' | 'character' | 'clip' | 'export'; sceneId?: string; candidateId?: string; depHash: string; credits: number; seconds?: number };
+export type QuoteTask = { taskId: string; kind: 'frame' | 'character' | 'clip' | 'export' | 'ad'; sceneId?: string; candidateId?: string; depHash: string; credits: number; seconds?: number };
 export type Quote = {
   id: string; projectId: string; fingerprint: string; tier: Tier; scope: QuoteScope; targetId?: string;
   credits: number; seconds: number; expiresAt: number; nativeResolution: string; model: string;
@@ -121,6 +121,6 @@ export type Operation = { id: string; amount: number; kind: LedgerKind; at: stri
 export type Wallet = { available: number; held: number; spent: number; operations: Operation[] };
 
 export type JobStatus = 'queued' | 'submitted' | 'running' | 'review' | 'succeeded' | 'failed' | 'canceled';
-export type JobView = { id: string; projectId: string; kind: string; status: JobStatus; stage: string; error?: string; creditsReserved: number; creditsSettled: number; createdAt: string; updatedAt: string; tasks: { taskId: string; kind: string; sceneId?: string; status: string; error?: string }[] };
+export type JobView = { id: string; projectId: string; kind: string; status: JobStatus; stage: string; error?: string; creditsReserved: number; creditsSettled: number; createdAt: string; updatedAt: string; tasks: { taskId: string; kind: string; sceneId?: string; status: string; error?: string; outputAssetId?: string }[] };
 
 export const rupees = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);

@@ -14,6 +14,8 @@ export const pricingSchema = z.object({
   frame: z.number().int().nonnegative(),
   characterSheet: z.number().int().nonnegative(),
   export: z.number().int().nonnegative(),
+  /** One 15-second template ad from the Ad studio. Optional: without it, Ad studio renders stay unavailable. */
+  motionAd: z.number().int().positive().optional(),
   quoteTtlMinutes: z.number().int().min(1).max(120),
   models: z.object({ professional: z.string().max(120), premium: z.string().max(120), image: z.string().max(120) }),
   nativeResolution: z.object({ professional: z.string().max(80), premium: z.string().max(80) }),
@@ -29,6 +31,7 @@ export const placeholderPricing: Pricing = {
   frame: 5,
   characterSheet: 15,
   export: 0,
+  motionAd: 4,
   quoteTtlMinutes: 15,
   models: { professional: 'Professional benchmark candidate (not selected)', premium: 'Premium benchmark candidate (not selected)', image: 'Image endpoint (not selected)' },
   nativeResolution: { professional: 'Pending endpoint benchmark', premium: 'Pending endpoint benchmark' },

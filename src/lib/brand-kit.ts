@@ -26,6 +26,13 @@ export const presenters = Array.from({ length: 7 }, (_, i) => `assets/creator-${
 /** A stable presenter per brand, so different brands don't all open with the same face. */
 export const presenterFor = (key: string) => presenters[[...key].reduce((n, c) => n + c.charCodeAt(0), 0) % presenters.length];
 
+/** Colour variables every template declares. */
+export const AD_COLORS = ['brand', 'ink', 'accent', 'accentInk'] as const;
+/** Picture variables per template: an https image (fetched and checked at quote time) or one of the template's own files. */
+export const adImageFields = (t: TemplateId) => (t === 'creator-hook' ? ['presenter', 'product', 'logo'] : ['product', 'logo']);
+/** The template's own sample pictures. HD renders of a real brand leave the sample logo out instead of showing it. */
+export const SAMPLE_LOGO = 'assets/logo.svg', NO_LOGO = 'assets/no-logo.svg', SAMPLE_PRODUCT = 'assets/product.webp';
+
 /** Illustrative until measured: a motion-template render is cheap compute, so it is priced low. */
 export const MOTION_AD_CREDITS = 4;
 

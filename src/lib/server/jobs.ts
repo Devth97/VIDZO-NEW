@@ -22,7 +22,7 @@ export async function limits(q: Queryable): Promise<Limits> {
   return { ...defaults, ...((row?.value ?? {}) as Partial<Limits>) };
 }
 
-function requirePricing() {
+export function requirePricing() {
   const p = pricing();
   if (!p) throw new HttpError(503, 'Pricing has not been configured from measured costs yet, so quotes are unavailable.', 'not_configured');
   return p;
@@ -65,7 +65,7 @@ function providerTasks(p: Project, quote: Quote): (QuoteTask & { provider: Provi
   });
 }
 
-async function assertCapacity(q: Queryable, ctx: Ctx, credits: number, providerNames: string[]) {
+export async function assertCapacity(q: Queryable, ctx: Ctx, credits: number, providerNames: string[]) {
   // Count-then-insert is only safe if job creations cannot interleave: without this, parallel requests could all
   // pass the per-user and daily caps. Held for the (short) job-creation transaction only.
   await q.query("select pg_advisory_xact_lock(hashtext('vidzo:job-capacity'))");
@@ -242,12 +242,22 @@ function isLong(job: JobRow, a: AttemptRow) {
   try { return Boolean(providerFor(taskOf(job, a).kind).run); } catch { return false; }
 }
 
+function toBase64(b: Uint8Array) {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
 async function signedInputs(job: JobRow, task: JobTask) {
   const storage = await getStorage(), db = await getDb();
-  const keys = await db.query<{ id: string; object_key: string; mime: string }>("select id, object_key, mime from public.assets where id = any($1::uuid[]) and workspace_id = $2 and status = 'verified'", [[...task.provider.inputAssetIds, task.provider.overlay?.logoAssetId].filter(Boolean), job.workspace_id]);
+  const keys = await db.query<{ id: string; object_key: string; mime: string; bytes: string }>("select id, object_key, mime, bytes from public.assets where id = any($1::uuid[]) and workspace_id = $2 and status = 'verified'", [[...task.provider.inputAssetIds, task.provider.overlay?.logoAssetId].filter(Boolean), job.workspace_id]);
   const urls: Record<string, string> = {};
   for (const k of keys) urls[k.id] = await storage.signGet(k.object_key, { ttlSeconds: 3600, mime: k.mime });
-  return { urls };
+  if (!task.provider.ad) return { urls };
+  // Ad images travel inline to the media worker, which never fetches anything for template renders.
+  const files: Record<string, { mime: string; base64: string }> = {};
+  for (const k of keys) files[k.id] = { mime: k.mime, base64: toBase64(await storage.readRange(k.object_key, 0, Number(k.bytes))) };
+  return { urls, files };
 }
 
 /** Stores a result at most once, even if a lapsed lease let two runners finish the same item. */
@@ -270,7 +280,7 @@ async function stepRun(job: JobRow, a: AttemptRow, task: JobTask, run: NonNullab
   }
   if (a.status !== 'pending') return;
   await setAttempt(a.id, { status: 'submitting', tries: a.tries + 1, error: null });
-  await (await getDb()).query("update public.jobs set status = 'running', stage = 'Assembling your ad', updated_at = now() where id = $1 and status in ('queued', 'submitted')", [job.id]);
+  await (await getDb()).query("update public.jobs set status = 'running', stage = $2, updated_at = now() where id = $1 and status in ('queued', 'submitted')", [job.id, job.kind === 'ad' ? 'Rendering your ads' : 'Assembling your ad']);
   try {
     await storeResult(job, task, a, await run(task.provider, await signedInputs(job, task), a.idempotency_key));
   } catch (e) {
@@ -354,7 +364,7 @@ async function settleIfDone(job: JobRow) {
   const unknown = attempts.some(a => a.status === 'unknown' && new Date(a.next_at).getTime() > Date.now());
   const overdue = Date.now() - new Date(job.created_at).getTime() > JOB_ATTENTION_MS;
   if (done < attempts.length) {
-    const label = job.kind === 'analysis' ? 'Analysing the reference' : `${done} of ${attempts.length} ${job.kind === 'characters' || job.kind === 'character' ? 'identity sheets' : job.kind === 'frame' ? 'frames' : job.kind === 'export' ? 'assembly steps' : 'clips'} complete`;
+    const label = job.kind === 'analysis' ? 'Analysing the reference' : `${done} of ${attempts.length} ${job.kind === 'characters' || job.kind === 'character' ? 'identity sheets' : job.kind === 'frame' ? 'frames' : job.kind === 'export' ? 'assembly steps' : job.kind === 'ad' ? 'ads rendered' : 'clips'} complete`;
     await db.query('update public.jobs set stage = $2, needs_attention = $3, updated_at = now() where id = $1', [job.id, unknown ? 'Waiting for provider reconciliation · credits stay held' : overdue ? `${label} · taking longer than expected, the VIDZO team is checking · credits stay held` : label, unknown || overdue]);
     return;
   }
@@ -386,8 +396,8 @@ export async function drive(jobId: string, budgetMs = 10 * 60_000) {
 export async function jobView(q: Queryable, ws: string, jobId: string): Promise<JobView> {
   const [j] = await q.query<{ id: string; project_id: string; kind: string; status: JobView['status']; stage: string; error: string | null; credits_reserved: number; credits_settled: number; created_at: Date; updated_at: Date }>('select * from public.jobs where id = $1 and workspace_id = $2', [jobId, ws]);
   if (!j) throw new HttpError(404, 'Job not found.', 'not_found');
-  const tasks = await q.query<{ task_id: string; kind: string; scene_id: string | null; status: string; error: string | null }>('select task_id, kind, scene_id, status, error from public.attempts where job_id = $1 order by created_at, task_id', [jobId]);
-  return { id: j.id, projectId: j.project_id, kind: j.kind, status: j.status, stage: j.stage, error: j.error ?? undefined, creditsReserved: j.credits_reserved, creditsSettled: j.credits_settled, createdAt: new Date(j.created_at).toISOString(), updatedAt: new Date(j.updated_at).toISOString(), tasks: tasks.map(t => ({ taskId: t.task_id, kind: t.kind, sceneId: t.scene_id ?? undefined, status: t.status, error: t.error ?? undefined })) };
+  const tasks = await q.query<{ task_id: string; kind: string; scene_id: string | null; status: string; error: string | null; output_asset_id: string | null }>('select task_id, kind, scene_id, status, error, output_asset_id from public.attempts where job_id = $1 order by created_at, task_id', [jobId]);
+  return { id: j.id, projectId: j.project_id, kind: j.kind, status: j.status, stage: j.stage, error: j.error ?? undefined, creditsReserved: j.credits_reserved, creditsSettled: j.credits_settled, createdAt: new Date(j.created_at).toISOString(), updatedAt: new Date(j.updated_at).toISOString(), tasks: tasks.map(t => ({ taskId: t.task_id, kind: t.kind, sceneId: t.scene_id ?? undefined, status: t.status, error: t.error ?? undefined, outputAssetId: t.output_asset_id ?? undefined })) };
 }
 
 export const resolveActions = ['mark_failed', 'resubmit', 'stop_remaining'] as const;

@@ -23,10 +23,24 @@ All routes except `/health` need `Authorization: Bearer $MEDIA_WORKER_TOKEN`.
 | Route | Result |
 | --- | --- |
 | `POST /jobs` with `{idempotencyKey, clips[], logo?, overlay: {cta, color}, target: {width:1080,height:1920,fps:30}}` | `202 {id, state}` for a new job. `200` with the same job when the key was seen before. |
+| `POST /jobs` with `{idempotencyKey, mode: "template", template, variables, images?, target}` | A template ad (Ad studio). See below. |
+| `POST /render` with either body | Renders inside the request and returns the MP4 (report in `X-Vidzo-Report`). For request-billed hosts; the app sets `MEDIA_WORKER_MODE=sync`. |
 | `GET /jobs?idempotencyKey=…` | The job for that key, or `404`. The app uses this to reconcile an unanswered submission. |
 | `GET /jobs/<id>` | `{id, state: queued \| running \| completed \| failed, error?, report?}`. Errors are customer-safe messages. |
 | `GET /jobs/<id>/result` | The MP4, completed jobs only. |
 | `GET /health` | `{status, ffmpeg}`. |
+
+### Template ads
+
+- **Templates:** `templates/<id>/index.html`, the same HyperFrames compositions the Ad studio previews live. Each declares its variables in `data-composition-variables`, and that list is the only source of truth.
+- **Validation:** unknown templates and undeclared variables are refused. Text is limited to the declared `maxLength`. Colours must be `#RRGGBB`.
+- **Picture variables:** each must be one of the template's own files (`assets/…`) or `upload:<name>`, naming an entry of `images`.
+- **Images:** they arrive inline as `{mime, data}` in base64. Only PNG, JPEG and WebP are accepted, at most 4 images, each 10 MB and 4096 px or less. Each is probed before use. **Template mode fetches nothing from the network.**
+- **Rendering:**
+  1. `hyperframes render --strict-variables` renders the template.
+  2. FFmpeg normalises the result to the same 1080×1920 / 30 fps H.264 deliverable with a silent AAC track.
+  3. The output is checked against the template's declared length.
+- **Request size:** template requests may be up to 24 MB because the images travel inline. Every other request stays at 64 KB.
 
 ## Safety limits
 
@@ -49,6 +63,8 @@ All routes except `/health` need `Authorization: Bearer $MEDIA_WORKER_TOKEN`.
 | `MEDIA_WORKER_TOKEN` | Shared bearer token, at least 32 characters. The app reads it as `MEDIA_WORKER_TOKEN`, with `MEDIA_WORKER_URL`. |
 | `MEDIA_WORKER_INPUT_HOSTS` | Comma-separated hosts clips and logos may come from, e.g. `<account>.r2.cloudflarestorage.com`. |
 | `MEDIA_WORKER_DATA` | Job directory (default `/data`). Use a persistent volume if the platform offers one. |
+| `MEDIA_WORKER_TEMPLATES` | Template folder (default `templates/` next to `worker.py`; the image copies it to `/app/templates`). |
+| `MEDIA_WORKER_HYPERFRAMES` | HyperFrames CLI command (default `hyperframes`, installed in the image). |
 | `MEDIA_WORKER_FONT` | CTA font (default DejaVu Sans Bold from the image). |
 | `PORT` | Listen port (default 8080). TLS is terminated by the hosting platform; the app only downloads results over HTTPS. |
 

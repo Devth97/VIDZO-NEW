@@ -63,10 +63,44 @@ Keep the warm beige editorial look (CLAUDE.md overrides the skill's indigo palet
 
 ## Next after polish
 
-1. **Connect HD rendering:** worker style `template:<id>` that takes a variables file (`--strict-variables --variables-file`), job + credit hold through the existing quote/jobs ledger, then enable the "Render HD MP4s" button. `MOTION_AD_CREDITS = 4` in `brand-kit.ts` is illustrative.
+1. ~~Connect HD rendering~~ **Done.** See "HD rendering" below.
 2. Product photo upload for ads (when the site has none); rembg cut-outs in the worker.
 3. Voiceover (Chirp 3 HD Charon on GCP credits, or Kokoro).
 4. Razorpay packs + pilot outreach.
+
+## HD rendering (Ad studio)
+
+How a render flows:
+
+1. **Quote.** `POST /api/ads/quote` (`src/lib/server/ads.ts`) runs before anything is charged:
+   - It keeps only each template's declared variables and checks lengths and colours.
+   - It fetches each https picture once and checks it: public hosts only, redirects re-checked, 8 MB, PNG/JPEG/WebP, 4096 px or less.
+   - It stores those pictures as assets in a per-brand project, "Ad studio · Brand".
+   - It saves a quote with scope `ad`.
+   - A logo the worker can't use (SVG, ICO) is replaced by `assets/no-logo.svg`, and the quote says so.
+2. **Approve.** `POST /api/ads/render` reserves the credits and creates one job of kind `ad`, with one attempt per ad. The normal runner, retry and settle path does the rest.
+3. **Status and download.** Status comes from `GET /api/jobs/<id>`; tasks now carry `outputAssetId`. Download through `GET /api/assets/<id>?download=1`. The `ad` kind has no QA gate.
+
+**Worker template mode:**
+- The request is `{mode:"template", template, variables, images}`. Images arrive inline as base64, and the worker fetches nothing.
+- The worker validates against the template's own `data-composition-variables`, then runs `hyperframes render --strict-variables`.
+- FFmpeg normalises the result to H.264 at 30 fps with silent AAC, and the output is checked against the declared 15 s.
+- The Dockerfile copies `templates/` into the image.
+
+**Migration:** `20261204000000_ad_renders.sql` adds `ad` to `quotes.scope`, `jobs.kind` and `assets.kind`. **Apply it to Supabase before going live.**
+
+**Pricing:** `motionAd` in the pricing JSON is the credits per ad. It is 4 in placeholder pricing. Without it, live quotes answer 503.
+
+**Local mode:**
+- With `MEDIA_WORKER_URL`, `MEDIA_WORKER_TOKEN` and `MEDIA_WORKER_MODE=sync`, local mode renders real MP4s.
+- Without them, it stores a labelled JSON manifest instead.
+- To run the worker on Windows, set `MEDIA_WORKER_HYPERFRAMES` to a `.cmd` wrapper around the HyperFrames CLI.
+
+**Tests:** `tests/ads.test.ts`. The real-render test runs only with `VIDZO_TEST_HYPERFRAMES=<cli>`. It passed here: a 15 s, 1080×1920 MP4 rendered in about 40 s, and credits settled.
+
+**Not yet verified:**
+- The quote, approve and download UI was not clicked through in a browser. Port 3000 was another session's demo server, and Next allows only one dev server per folder.
+- The worker image was not rebuilt or deployed.
 
 ## Machine notes
 

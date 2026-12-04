@@ -14,6 +14,9 @@ RUN apt-get update \
  && mkdir -p /data && chown worker /data
 
 COPY worker.py effects.py /app/
+# Ad templates (HyperFrames compositions) rendered by template mode; development scratch folders excluded.
+COPY templates /app/templates
+RUN rm -rf /app/templates/_dev /app/templates/*/.hyperframes
 
 USER worker
 ENV HOME=/home/worker MEDIA_WORKER_DATA=/data PORT=8080 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \

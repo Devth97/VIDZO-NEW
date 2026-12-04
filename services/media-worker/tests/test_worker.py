@@ -86,6 +86,42 @@ class ValidationTests(unittest.TestCase):
             w.check_output(good, 15.0)
 
 
+class TemplateValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.cfg = config(Path(tempfile.mkdtemp()))
+
+    def body(self, **kw):
+        b = {"idempotencyKey": "ad-job-1:ad-0", "mode": "template", "template": "offer-drop", "target": dict(w.TARGET),
+             "variables": {"brandName": "Sundrop", "brand": "#C2410C", "product": "assets/product.webp"}}
+        b.update(kw)
+        return b
+
+    def test_reads_declared_variables_and_length_from_the_template(self):
+        spec = w.template_spec(self.cfg, "creator-hook")
+        self.assertEqual(spec["seconds"], 15.0)
+        self.assertIn("presenter", spec["variables"])
+        self.assertEqual(spec["variables"]["price"]["default"], "₹79")  # HTML entity decoded
+
+    def test_accepts_declared_variables_and_attached_images(self):
+        req = w.validate_any(self.body(variables={"brand": "#C2410C", "product": "upload:product"},
+                                       images={"product": {"mime": "image/png", "data": "iVBORw0KGgo="}}), self.cfg)
+        self.assertEqual(req["variables"], {"brand": "#c2410c", "product": "upload:product"})
+        self.assertEqual(req["mode"], "template")
+
+    def test_refuses_unknown_templates_variables_and_unsafe_values(self):
+        bad = [
+            self.body(template="../etc"), self.body(template="nope"), self.body(template="_shared"),
+            self.body(variables={"script": "x"}), self.body(variables={"brand": "red"}),
+            self.body(variables={"brandName": "x" * 31}), self.body(variables={"brandName": "a\nb"}),
+            self.body(variables={"product": "https://evil.example/x.png"}), self.body(variables={"product": "assets/../worker.py"}),
+            self.body(variables={"product": "upload:missing"}), self.body(images={"a": {"mime": "image/svg+xml", "data": ""}}),
+            self.body(target={"width": 720, "height": 1280, "fps": 30}), self.body(idempotencyKey="x"),
+        ]
+        for b in bad:
+            with self.assertRaises(w.JobError, msg=json.dumps(b)[:200]):
+                w.validate_any(b, self.cfg)
+
+
 class ArgumentTests(unittest.TestCase):
     def test_one_deterministic_encode_with_local_inputs_only(self):
         cfg = config(Path("."), font="C:/Fonts/Bold.ttf")

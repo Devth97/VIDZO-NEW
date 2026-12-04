@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Globe, Sparkles, Wand2, Check, PencilLine, ShieldCheck, Clapperboard, ImageOff, Play, Pause, X } from 'lucide-react';
+import { Globe, Sparkles, Wand2, Check, PencilLine, ShieldCheck, ImageOff, Play, Pause, X } from 'lucide-react';
 import { useWorkspace } from '@/components/workspace-provider';
 import { ErrorMessage } from '@/components/ui';
+import { AdRender } from '@/components/ad-render';
 import { showcaseDraft, showcaseKit } from '@/lib/ad-showcase';
-import { adTemplates, draftAd, inkFor, isHex, MOTION_AD_CREDITS, POSTER_AT, previewUrl, sampleKit, type AdVariables, type BrandKit, type TemplateId } from '@/lib/brand-kit';
+import { adTemplates, draftAd, inkFor, isHex, POSTER_AT, SAMPLE_PRODUCT, previewUrl, sampleKit, type AdVariables, type BrandKit, type TemplateId } from '@/lib/brand-kit';
 
 type Drafts = Record<TemplateId, AdVariables>;
 const draftsFor = (kit: BrandKit, i: number): Drafts => {
@@ -95,7 +96,7 @@ function Stepper({ step }: { step: 1 | 2 | 3 }) {
 }
 
 export default function AdStudioPage() {
-  const { demo, wallet } = useWorkspace();
+  const { demo } = useWorkspace();
   const urlField = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   // Never a blank first screen: the sample brand is loaded on arrival and labelled as such.
@@ -140,8 +141,12 @@ export default function AdStudioPage() {
       ...(patch.logo !== undefined ? { logo: /^https:\/\//.test(patch.logo) ? patch.logo : 'assets/logo.svg' } : {}),
     }])) as Drafts);
   }
+  function setProductImage(image: string) {
+    setKit({ ...kit, products: kit.products.map((p, i) => (i === productIx ? { ...p, image } : p)) });
+    const product = /^https:\/\/\S+$/.test(image.trim()) ? image.trim() : SAMPLE_PRODUCT;
+    setDrafts(d => Object.fromEntries(adTemplates.map(t => [t.id, { ...d[t.id], product } as AdVariables])) as Drafts);
+  }
   const setField = (t: TemplateId, k: string, v: string) => setDrafts({ ...drafts, [t]: { ...drafts[t], [k]: v } });
-  const total = picked.length * MOTION_AD_CREDITS;
   const product = kit.products[productIx];
 
   return <div className="page-container">
@@ -190,7 +195,9 @@ export default function AdStudioPage() {
               {p.image ? <img src={p.image} alt="" className="aspect-square w-full rounded-lg object-cover" referrerPolicy="no-referrer"/> : <span className="grid aspect-square w-full place-items-center rounded-lg bg-[#efece2]"><ImageOff size={18}/></span>}
               <span className="line-clamp-2 font-semibold">{p.title}</span><span className="text-[var(--muted)]">{p.price || 'No price found'}</span></button>)}</div>
         </>}
-        {!isSample && product && !product.image && <p className="mt-4 text-xs text-[var(--muted)]">No product photo found, so previews use the sample photo. Product uploads for ads come next.</p>}
+        {!isSample && product && <label className="field !m-0 mt-4 block max-w-xl"><span className="text-sm font-semibold">Product photo (https image)</span>
+          <input value={product.image} onChange={e => setProductImage(e.target.value)} placeholder="https://… a PNG, JPEG or WebP photo" inputMode="url"/>
+          {!product.image && <small className="mt-1 block text-xs text-[var(--muted)]">No product photo found, so previews use the sample photo. Add one to render HD.</small>}</label>}
       </section>
 
       <div className="section-head"><h2 className="text-lg">Your ad drafts</h2><span className="text-xs text-[var(--muted)]">Every line is editable. Nothing is published or rendered until you choose.</span></div>
@@ -220,12 +227,7 @@ export default function AdStudioPage() {
         </article>;
       })}</div>
 
-      <div className="studio-bottom">
-        <div><strong className="block text-sm">{picked.length} ad{picked.length === 1 ? '' : 's'} selected · {total} credits</strong>
-          <small className="text-xs text-[var(--muted)]">{MOTION_AD_CREDITS} credits per 15-second HD ad (illustrative until launch pricing is set). You have {wallet.available} credits{demo ? ' (simulated)' : ''}.</small></div>
-        <div className="flex flex-col items-end gap-1"><button className="button primary" disabled title="HD rendering connects to the media worker next"><Clapperboard size={16}/>Render HD MP4s</button>
-          <small className="text-xs text-[var(--muted)]">HD rendering is being connected. Previews above are the real templates.</small></div>
-      </div>
+      <AdRender picked={picked} drafts={drafts} brandName={kit.name} isSample={isSample}/>
     </>}
   </div>;
 }

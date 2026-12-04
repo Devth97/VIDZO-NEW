@@ -3,7 +3,7 @@ import type { Tier } from '@/lib/domain/schema';
 /** Immutable snapshot of what a provider is asked to make. Stored on the job before any submission. */
 export type ProviderTask = {
   taskId: string;
-  kind: 'frame' | 'character' | 'clip' | 'export';
+  kind: 'frame' | 'character' | 'clip' | 'export' | 'ad';
   tier: Tier;
   prompt: string;
   seconds?: number;
@@ -13,10 +13,12 @@ export type ProviderTask = {
   /** Asset ids whose signed URLs are passed as image/video inputs. */
   inputAssetIds: string[];
   /** Export only: overlay instructions for deterministic assembly. */
+  /** Ad only: the template and its variables. Image variables name an entry of `images` (asset ids). */
+  ad?: { template: string; variables: Record<string, string>; images: Record<string, string> };
   overlay?: { brand: string; cta: string; font: string; color: string; logoAssetId?: string; style?: string; headline?: string; badge?: string };
 };
 
-export type ProviderInputs = { urls: Record<string, string> };
+export type ProviderInputs = { urls: Record<string, string>; /** Ad only: image bytes by asset id, sent inline to the worker. */ files?: Record<string, { mime: string; base64: string }> };
 export type ProviderState = { state: 'queued' | 'running' | 'completed' | 'failed'; error?: string };
 export type ProviderFile = { bytes: Uint8Array; mime: string; placeholder: boolean; name: string; meta?: Record<string, unknown> };
 

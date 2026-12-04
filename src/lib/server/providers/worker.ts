@@ -8,13 +8,31 @@ import { normalizeError, ProviderError, type ProviderAdapter, type ProviderInput
  * The worker fetches signed clip/logo URLs from our storage host only, assembles 1080×1920 / 30 fps
  * H.264/AAC with exact logo + CTA overlays and without reference audio, then serves the MP4 for retrieval.
  */
+/** Template ads: images go inline as base64 (the worker fetches nothing) and are referenced as upload:<name>. */
+function adBody(task: ProviderTask, inputs: ProviderInputs, key: string) {
+  const ad = task.ad;
+  if (!ad) throw new ProviderError('permanent', 'The ad render is missing its template.');
+  const variables = { ...ad.variables }, images: Record<string, { mime: string; data: string }> = {};
+  for (const [name, assetId] of Object.entries(ad.images)) {
+    const f = inputs.files?.[assetId];
+    if (!f) throw new ProviderError('permanent', 'An ad image is missing.');
+    const ref = name.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    images[ref] = { mime: f.mime, data: f.base64 };
+    variables[name] = 'upload:' + ref;
+  }
+  return { idempotencyKey: key, mode: 'template', template: ad.template, variables, images, target: { width: 1080, height: 1920, fps: 30 } };
+}
+
 function assembleBody(task: ProviderTask, inputs: ProviderInputs, key: string) {
+  if (task.kind === 'ad') return adBody(task, inputs, key);
   if (task.kind !== 'export') throw new ProviderError('permanent', 'The media worker only assembles exports.');
   const clips = task.inputAssetIds.map(id => inputs.urls[id]);
   if (clips.some(c => !c)) throw new ProviderError('permanent', 'A clip input is missing.');
   const logo = task.overlay?.logoAssetId ? inputs.urls[task.overlay.logoAssetId] : undefined;
   return { idempotencyKey: key, clips, logo, overlay: task.overlay, target: { width: 1080, height: 1920, fps: 30 } };
 }
+
+const fileName = (task: ProviderTask) => (task.kind === 'ad' ? `vidzo-${task.ad?.template ?? 'ad'}.mp4` : 'export.mp4');
 
 const MAX_RESULT_BYTES = 150_000_000;
 const RENDER_TIMEOUT_MS = 14 * 60_000; // inside the 15-minute cron limit
@@ -52,7 +70,7 @@ export function workerProvider(cfg: { url: string; token: string; sync?: boolean
     const bytes = new Uint8Array(total); let o = 0; for (const c of chunks) { bytes.set(c, o); o += c.length; }
     let report: unknown;
     try { report = JSON.parse(atob(res.headers.get('x-vidzo-report') ?? '')); } catch { report = undefined; }
-    return { bytes, mime: 'video/mp4', placeholder: false, name: 'export.mp4', meta: report && typeof report === 'object' ? { assembly: report as Record<string, unknown> } : undefined };
+    return { bytes, mime: 'video/mp4', placeholder: false, name: fileName(task), meta: report && typeof report === 'object' ? { assembly: report as Record<string, unknown> } : undefined };
   }
   return {
     name: 'media-worker',
@@ -70,11 +88,11 @@ export function workerProvider(cfg: { url: string; token: string; sync?: boolean
       const error = typeof json.error === 'string' ? json.error.slice(0, 300) : 'Assembly failed in the media worker.';
       return s === 'completed' ? { state: 'completed' } : s === 'failed' ? { state: 'failed', error } : { state: s === 'running' ? 'running' : 'queued' };
     },
-    async result(id) {
+    async result(id, task) {
       // The technical report (output checks, upscaling, encoder settings) is kept with the export for QA and support.
       const view = await call(`/jobs/${encodeURIComponent(id)}`, { headers }, false);
       const bytes = await downloadAllowed(`${base}/jobs/${encodeURIComponent(id)}/result`, [host], fetchImpl, { Authorization: `Bearer ${cfg.token}` });
-      return { bytes, mime: 'video/mp4', placeholder: false, name: 'export.mp4', meta: view.report && typeof view.report === 'object' ? { assembly: view.report } : undefined };
+      return { bytes, mime: 'video/mp4', placeholder: false, name: fileName(task), meta: view.report && typeof view.report === 'object' ? { assembly: view.report } : undefined };
     },
     async reconcile(key) {
       const json = await call(`/jobs?idempotencyKey=${encodeURIComponent(key)}`, { headers }, false).catch(() => null);

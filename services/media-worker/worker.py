@@ -7,6 +7,7 @@ Standard library only, plus the ffmpeg and ffprobe binaries. Runs as one small c
                                   request (Cloud Run request-based billing); nothing is kept afterwards.
   POST /selftest?style=bold|none  renders synthetic test clips end to end -> {ok, report} (deploy check)
   POST /jobs                      {idempotencyKey, clips[], logo?, overlay, target} -> {id, state}
+                                  or a template ad: {idempotencyKey, mode: "template", template, variables, images?, target}
   GET  /jobs?idempotencyKey=...   -> {id, state}  (reconciliation; 404 when unknown)
   GET  /jobs/<id>                 -> {id, state, error?, report?}
   GET  /jobs/<id>/result          -> the MP4 (completed jobs only)
@@ -15,6 +16,9 @@ Standard library only, plus the ffmpeg and ffprobe binaries. Runs as one small c
 Every request needs `Authorization: Bearer $MEDIA_WORKER_TOKEN`. Inputs are fetched only from allowlisted
 hosts over HTTPS with redirects refused and sizes capped; ffmpeg reads local files only. Jobs persist on disk,
 so a restart resumes queued or interrupted work; the same idempotency key always maps to the same job.
+
+Template ads (templates/<id>/index.html, HyperFrames compositions) render from the template's own declared
+variables only. Brand images travel inside the request as base64, so template mode fetches nothing at all.
 """
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ import os
 import queue
 import re
 import base64
+import html
 import shutil
 import tempfile
 import subprocess
@@ -40,7 +45,9 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-import effects
+# `python -I` (the container's CMD) leaves the script's own folder off sys.path since Python 3.11.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import effects  # noqa: E402
 
 TARGET = {"width": 1080, "height": 1920, "fps": 30}
 DURATION_TOLERANCE = 0.15  # seconds between the planned and the rendered length
@@ -63,6 +70,8 @@ class Limits:
     output_bytes: int = 500_000_000
     retention_seconds: int = 24 * 3600
     max_body_bytes: int = 64_000
+    max_template_body_bytes: int = 24_000_000  # template ads carry their images inline (base64)
+    max_template_images: int = 4
 
 
 @dataclass
@@ -76,6 +85,7 @@ class Config:
     hyperframes: str = "hyperframes"
     gsap: str = "/opt/vidzo/gsap.min.js"
     allow_loopback_http: bool = False
+    templates: Path = Path(__file__).resolve().parent / "templates"
     limits: Limits = field(default_factory=Limits)
 
     @staticmethod
@@ -96,6 +106,7 @@ class Config:
             hyperframes=os.environ.get("MEDIA_WORKER_HYPERFRAMES", "hyperframes"),
             gsap=os.environ.get("MEDIA_WORKER_GSAP", "/opt/vidzo/gsap.min.js"),
             allow_loopback_http=os.environ.get("MEDIA_WORKER_ALLOW_LOOPBACK_HTTP") == "1",
+            templates=Path(os.environ.get("MEDIA_WORKER_TEMPLATES") or Path(__file__).resolve().parent / "templates"),
         )
 
 
@@ -143,6 +154,93 @@ def validate_request(body: object, limits: Limits) -> dict:
     if style != "none" and not (texts["headline"] and texts["cta"]):
         raise JobError("An effects style needs a hook headline and a call to action.")
     return {"idempotencyKey": key, "clips": clips, "logo": logo, **texts, "style": style, "color": color.lower()}
+
+
+# ------------------------------------------------------------------------------------------------
+# Template ads
+# ------------------------------------------------------------------------------------------------
+TEMPLATE_ID = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
+LOCAL_ASSET = re.compile(r"^assets/[A-Za-z0-9_-]{1,60}\.(webp|png|jpg|jpeg|svg)$")
+UPLOAD_REF = re.compile(r"^upload:([a-z][a-z0-9-]{0,30})$")
+IMAGE_TYPES = {"image/png": ("png", ".png"), "image/jpeg": ("mjpeg", ".jpg"), "image/webp": ("webp", ".webp")}
+_VARS_ATTR = re.compile(r"data-composition-variables='(\[.*?\])'", re.S)
+_ROOT_SECONDS = re.compile(r'data-composition-id="main"[^>]*?data-duration="([0-9.]+)"')
+
+
+def template_spec(cfg: Config, template_id: object) -> dict:
+    """The template's declared variables and length, read from its own index.html (the single source of truth)."""
+    if not isinstance(template_id, str) or not TEMPLATE_ID.match(template_id):
+        raise JobError("Unknown ad template.")
+    directory = cfg.templates / template_id
+    page = directory / "index.html"
+    if not page.is_file():
+        raise JobError("Unknown ad template.")
+    text = page.read_text("utf-8")
+    declared, seconds = _VARS_ATTR.search(text), _ROOT_SECONDS.search(text)
+    if not declared or not seconds:
+        raise JobError("The ad template is not set up for rendering.")
+    variables = {v["id"]: v for v in json.loads(html.unescape(declared.group(1)))}
+    return {"id": template_id, "dir": directory, "variables": variables, "seconds": float(seconds.group(1))}
+
+
+def is_image_slot(decl: dict) -> bool:
+    return isinstance(decl.get("default"), str) and bool(LOCAL_ASSET.match(decl["default"]))
+
+
+def validate_template_request(body: dict, cfg: Config) -> dict:
+    key = body.get("idempotencyKey")
+    if not isinstance(key, str) or not KEY.match(key):
+        raise JobError("idempotencyKey is missing or invalid.")
+    if body.get("target") != TARGET:
+        raise JobError("Only the 1080x1920, 30 fps target is supported.")
+    spec = template_spec(cfg, body.get("template"))
+    images = body.get("images") or {}
+    if not isinstance(images, dict) or len(images) > cfg.limits.max_template_images:
+        raise JobError(f"images must hold at most {cfg.limits.max_template_images} pictures.")
+    clean_images = {}
+    for name, img in images.items():
+        if not isinstance(name, str) or not UPLOAD_REF.match("upload:" + name) or not isinstance(img, dict):
+            raise JobError("An image entry is invalid.")
+        if img.get("mime") not in IMAGE_TYPES or not isinstance(img.get("data"), str):
+            raise JobError("Images must be PNG, JPEG or WebP.")
+        if len(img["data"]) > cfg.limits.max_logo_bytes * 4 // 3 + 4:
+            raise JobError("An image is too large.")
+        clean_images[name] = {"mime": img["mime"], "data": img["data"]}
+    variables = body.get("variables")
+    if not isinstance(variables, dict):
+        raise JobError("variables must be an object.")
+    clean = {}
+    for name, value in variables.items():
+        decl = spec["variables"].get(name)
+        if decl is None:
+            raise JobError(f"The template has no variable named {str(name)[:40]}.")
+        if decl.get("type") == "color":
+            if not isinstance(value, str) or not HEX_COLOR.match(value):
+                raise JobError(f"{decl.get('label', name)} must be a #RRGGBB colour.")
+            clean[name] = value.lower()
+        elif is_image_slot(decl):
+            ref = UPLOAD_REF.match(value) if isinstance(value, str) else None
+            if ref and ref.group(1) in clean_images:
+                clean[name] = value
+            elif isinstance(value, str) and LOCAL_ASSET.match(value) and (spec["dir"] / value).is_file():
+                clean[name] = value
+            else:
+                raise JobError(f"{decl.get('label', name)} must be one of the template's pictures or an attached image.")
+        else:
+            limit = int(decl.get("maxLength") or 120)
+            if not isinstance(value, str) or len(value) > limit or any(ord(ch) < 32 for ch in value):
+                raise JobError(f"{decl.get('label', name)} must be at most {limit} printable characters.")
+            clean[name] = value.strip()
+    return {"idempotencyKey": key, "mode": "template", "template": spec["id"], "variables": clean, "images": clean_images}
+
+
+def validate_any(body: object, cfg: Config) -> dict:
+    if isinstance(body, dict) and body.get("mode") == "template":
+        return validate_template_request(body, cfg)
+    request = validate_request(body, cfg.limits)
+    for u in request["clips"] + ([request["logo"]] if request["logo"] else []):
+        check_url(u, cfg)
+    return request
 
 
 def check_url(raw: str, cfg: Config) -> urllib.parse.SplitResult:
@@ -441,6 +539,8 @@ def ffmpeg_version(cfg: Config) -> str:
 def render(job: dict, cfg: Config, work: Path) -> dict:
     """Downloads the request's inputs into `work`, then assembles them."""
     req = job["request"]
+    if req.get("mode") == "template":
+        return render_template(job["id"], req, cfg, work)
     if work.exists():
         shutil.rmtree(work)  # a restart redoes the whole render; output is deterministic
     work.mkdir(parents=True)
@@ -498,6 +598,75 @@ def assemble(job_id: str, req: dict, cfg: Config, work: Path, clips: list[Path],
         "upscaled": upscaled,
         "audio": "Silent AAC track: no licensed music supplied; clip and reference audio excluded.",
         "overlay": {"logo": bool(logo), "cta": bool(cta or fx), "effects": req.get("style", "none")},
+        "encoder": {"ffmpeg": ffmpeg_version(cfg), "video": "libx264 high@4.2 crf 20 yuv420p, 30 fps, GOP 60", "audio": "aac 128k 48 kHz stereo"},
+    }
+
+
+def template_render_args(hyperframes: str, project: Path, out: Path) -> list[str]:
+    return [hyperframes, "render", "--format", "mp4", "--fps", "30", "--quality", "delivery", "--strict-variables",
+            "--variables-file", str(project / "variables.json"), "-o", str(out)]
+
+
+def render_template(job_id: str, req: dict, cfg: Config, work: Path) -> dict:
+    """Renders one template ad: copies the template, writes attached images and variables, renders, normalises, checks."""
+    spec = template_spec(cfg, req["template"])
+    if work.exists():
+        shutil.rmtree(work)
+    project = work / "project"
+    shutil.copytree(spec["dir"], project, ignore=shutil.ignore_patterns(".hyperframes", "*.mp4", "*.webm"))
+    variables = dict(req["variables"])
+    attached = {}
+    for name, img in req.get("images", {}).items():
+        codec, ext = IMAGE_TYPES[img["mime"]]
+        path = project / "assets" / f"upload-{name}{ext}"
+        try:
+            path.write_bytes(base64.b64decode(img["data"], validate=True))
+        except ValueError as e:
+            raise JobError("An attached image is not valid base64.") from e
+        info = summarize(probe(path, cfg))
+        if info["videoCodec"] != codec or not info["width"] or max(info["width"], info["height"]) > cfg.limits.max_logo_pixels:
+            raise JobError("An attached image is not a readable PNG, JPEG or WebP within 4096 pixels.")
+        attached[name] = f"assets/upload-{name}{ext}"
+    for k, v in variables.items():
+        ref = UPLOAD_REF.match(v) if isinstance(v, str) else None
+        if ref:
+            variables[k] = attached[ref.group(1)]
+    (project / "variables.json").write_text(json.dumps(variables), "utf-8")
+    raw = work / "raw.mp4"
+    try:
+        res = subprocess.run(template_render_args(cfg.hyperframes, project, raw), cwd=project, env=effects.render_env(), capture_output=True,
+                             timeout=cfg.limits.render_timeout, check=False, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as e:
+        raise JobError("Rendering the ad took too long.") from e
+    if res.returncode != 0 or not raw.is_file():
+        print(f"[media-worker] template render failed for {job_id}: {(res.stdout + res.stderr).decode('utf-8', 'replace')[-2000:]}", file=sys.stderr)
+        raise JobError("Rendering the ad failed.")
+    seconds = spec["seconds"]
+    out = work / "out.mp4"
+    w, h, fps = TARGET["width"], TARGET["height"], TARGET["fps"]
+    threads = str(cfg.limits.ffmpeg_threads)
+    args = [cfg.ffmpeg, "-hide_banner", "-nostdin", "-y", "-v", "error", "-protocol_whitelist", "file", "-i", str(raw),
+            "-f", "lavfi", "-t", f"{seconds}", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+            "-filter_complex", f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps},setsar=1,format=yuv420p[vout]",
+            "-map", "[vout]", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level:v", "4.2", "-pix_fmt", "yuv420p",
+            "-r", str(fps), "-g", str(fps * 2), "-crf", "20", "-threads", threads, "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+            "-t", f"{seconds}", "-movflags", "+faststart", "-map_metadata", "-1", str(out)]
+    res = run_tool(args, cfg.limits.render_timeout, cfg.limits)
+    if res.returncode != 0 or not out.exists():
+        print(f"[media-worker] ffmpeg failed for {job_id}: {res.stderr.decode('utf-8', 'replace')[-2000:]}", file=sys.stderr)
+        raise JobError("Encoding the ad failed.")
+    output = check_output(probe(out, cfg), seconds)
+    decode = run_tool([cfg.ffmpeg, "-v", "error", "-xerror", "-protocol_whitelist", "file", "-i", str(out), "-f", "null", "-"], cfg.limits.render_timeout, cfg.limits)
+    if decode.returncode != 0 or decode.stderr.strip():
+        raise JobError("The rendered file did not decode cleanly.")
+    final = work.parent / "result.mp4"
+    os.replace(out, final)
+    shutil.rmtree(work, ignore_errors=True)  # drop the brand's images as soon as the deliverable exists
+    return {
+        "output": {**output, "bytes": final.stat().st_size},
+        "template": spec["id"],
+        "images": sorted(attached),
+        "audio": "Silent AAC track: no licensed music supplied.",
         "encoder": {"ffmpeg": ffmpeg_version(cfg), "video": "libx264 high@4.2 crf 20 yuv420p, 30 fps, GOP 60", "audio": "aac 128k 48 kHz stereo"},
     }
 
@@ -663,12 +832,13 @@ def make_handler(cfg: Config, store: Store, runner: Runner):
             if path not in ("/jobs", "/render"):
                 return self._json(HTTPStatus.NOT_FOUND, {"error": "Not found."})
             length = int(self.headers.get("Content-Length") or 0)
-            if not 0 < length <= cfg.limits.max_body_bytes:
+            if not 0 < length <= max(cfg.limits.max_body_bytes, cfg.limits.max_template_body_bytes):
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Request body too large."})
             try:
-                request = validate_request(json.loads(self.rfile.read(length)), cfg.limits)
-                for u in request["clips"] + ([request["logo"]] if request["logo"] else []):
-                    check_url(u, cfg)
+                raw = json.loads(self.rfile.read(length))
+                if length > cfg.limits.max_body_bytes and not (isinstance(raw, dict) and raw.get("mode") == "template"):
+                    return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Request body too large."})
+                request = validate_any(raw, cfg)
             except (JobError, ValueError) as e:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": str(e) if isinstance(e, JobError) else "Invalid JSON."})
             if path == "/render":
