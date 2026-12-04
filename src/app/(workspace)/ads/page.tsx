@@ -102,6 +102,12 @@ export default function AdStudioPage() {
   const [drafts, setDrafts] = useState<Drafts>(() => draftsFor(sampleKit(), 0)), [editing, setEditing] = useState<TemplateId | null>(null);
   const [picked, setPicked] = useState<TemplateId[]>(['product-reveal', 'offer-drop', 'problem-solution']);
 
+  useEffect(() => {
+    const selected = new URLSearchParams(window.location.search).get('template');
+    const template = adTemplates.find(t => t.id === selected);
+    if (template) { setPicked([template.id]); setEditing(template.id); }
+  }, []);
+
   const load = (k: BrandKit, sample: boolean) => { setKit(k); setIsSample(sample); setProductIx(0); setDrafts(draftsFor(k, 0)); setEditing(null); };
   async function read(e: React.FormEvent) {
     e.preventDefault(); setError('');

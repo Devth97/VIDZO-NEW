@@ -1,52 +1,56 @@
 'use client';
-import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { saveDraftIntent } from '@/lib/draft-intent';
-import { adFormats, formatDirection, type Format } from '@/lib/ad-formats';
-import { Shot } from './hero-reel';
+import { adTemplates, draftAd, previewUrl, sampleKit, type TemplateId } from '@/lib/brand-kit';
 
-/**
- * Ad formats as starting structures, the way Arcads, Icon and MakeUGC lead with formats.
- * These are story structures, not results: picking one fills a draft brief you can rewrite.
- */
-export { adFormats };
+const beats: Record<TemplateId, string[]> = {
+  'product-reveal': ['Lead with a hook', 'Show the product & benefits', 'Close with price & CTA'],
+  'offer-drop': ['Open with your offer', 'Show the product & price', 'Add your code & terms'],
+  'problem-solution': ['Name the problem', 'Introduce your product', 'Show benefits & CTA'],
+};
+const descriptions: Record<TemplateId, string> = {
+  'product-reveal': 'Put your product in the spotlight, then bring its benefits, price and next step into focus.',
+  'offer-drop': 'Lead with the offer. Follow with your product, price and the details your customer needs.',
+  'problem-solution': 'Start with an everyday problem. Introduce your product and explain how it helps.',
+};
 
-function Overlay({ kind }: { kind?: Format['overlay'] }) {
-  if (kind === 'split') return <span className="fmt-split"><b>Before</b><b>After</b></span>;
-  if (kind === 'list') return <span className="fmt-list"><b>1</b><b>2</b><b>3</b></span>;
-  if (kind === 'box') return <span className="fmt-box"/>;
-  if (kind === 'steps') return <span className="fmt-steps"><i/><i/><i/></span>;
-  if (kind === 'offer') return <span className="fmt-offer">Your offer</span>;
-  return null;
+/** Uses the actual Ad studio templates, with fictional sample copy. */
+function TemplatePreview({ id, name }: { id: TemplateId; name: string }) {
+  const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null);
+  const [scale, setScale] = useState(0.2);
+  const kit = sampleKit();
+  const src = previewUrl(id, draftAd(id, kit, kit.products[0]), { paused: true });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const resize = new ResizeObserver(([e]) => setScale(e.contentRect.width / 1080));
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    const sync = () => frame.current?.contentWindow?.postMessage({ vidzo: visible && !motion.matches ? 'play' : 'pause' }, window.location.origin);
+    const observer = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.15 });
+    resize.observe(el); observer.observe(el);
+    motion.addEventListener('change', sync);
+    const iframe = frame.current;
+    iframe?.addEventListener('load', sync);
+    return () => { resize.disconnect(); observer.disconnect(); motion.removeEventListener('change', sync); iframe?.removeEventListener('load', sync); };
+  }, []);
+  return <div className="format-live-stage"><div ref={box} className="format-live-portrait">
+    <iframe ref={frame} src={src} title={`${name} sample animation`} loading="lazy" tabIndex={-1} aria-hidden="true" sandbox="allow-scripts allow-same-origin"
+      style={{ width: 1080, height: 1920, transform: `scale(${scale})` }}/>
+  </div><span className="format-live-badge">15 seconds · 9:16</span><span className="format-sample-label">Sample brand</span></div>;
 }
 
-const tabs = [['all', 'All formats'], ['Product launch', 'Launch'], ['Brand awareness', 'Awareness'], ['Offer promotion', 'Offer'], ['Product education', 'Explain']] as const;
-
 export function FormatLibrary() {
-  const router = useRouter();
-  const busy = useRef(false);
-  const [tab, setTab] = useState<string>('all');
-  function start(f: Format) {
-    if (busy.current) return;
-    busy.current = true;
-    saveDraftIntent({ name: f.name, objective: f.objective, brand: '', product: '', direction: formatDirection(f) });
-    router.push('/projects?new=1');
-  }
-  const shown = adFormats.filter(f => tab === 'all' || f.objective === tab);
-  return <MotionConfig reducedMotion="user">
-    <div className="format-tabs" role="group" aria-label="Filter formats by goal">{tabs.map(([value, label]) => <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>
-      {tab === value && <motion.span layoutId="format-tab" className="format-tab-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }}/>}<span className="relative">{label}</span>
-    </button>)}</div>
-    <motion.div layout className="format-grid"><AnimatePresence mode="popLayout" initial={false}>{shown.map(f => <motion.article layout key={f.name} className="format-card"
-      initial={false} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .96 }} transition={{ duration: .25 }}>
-      <div className={'format-thumb tone-' + f.tone} aria-hidden="true"><Shot shot={f.shot}/><Overlay kind={f.overlay}/><span className="reel-slate">9:16</span></div>
-      <div className="format-body">
-        <h3>{f.name}</h3><p>{f.job}</p>
-        <ol className="format-beats">{f.beats.map((b, i) => <li key={b}><span>0{i + 1}</span>{b}</li>)}</ol>
-        <button type="button" className="format-use" onClick={() => start(f)}>Use this format<ArrowRight size={14}/></button>
+  return <div className="live-format-library">
+    <div className="format-library-note"><span>3 editable motion templates</span><p>Sample previews · Silent playback · HD export is being connected</p></div>
+    <div className="live-format-grid">{adTemplates.map((template, i) => <article key={template.id} className="live-format-card">
+      <TemplatePreview id={template.id} name={template.name}/>
+      <div className="live-format-copy"><span className="format-index">0{i + 1} / MOTION AD</span><h3>{template.name}</h3><p>{descriptions[template.id]}</p>
+        <ol className="format-beats">{beats[template.id].map((beat, j) => <li key={beat}><span>0{j + 1}</span>{beat}</li>)}</ol>
+        <Link className="format-use" href={`/ads?template=${template.id}`} aria-label={`Customize ${template.name}`}>Customize this ad<ArrowRight size={14}/></Link>
       </div>
-    </motion.article>)}</AnimatePresence></motion.div>
-  </MotionConfig>;
+    </article>)}</div>
+    <p className="format-library-footnote">Make it yours in Ad studio: read your website’s brand details, review the product and edit every line. These are template demonstrations, not customer results.</p>
+  </div>;
 }
