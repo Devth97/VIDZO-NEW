@@ -1,0 +1,50 @@
+# VIDZO handoff — 2026-12-04
+
+Read `CLAUDE.md` first, then this file. Everything below is on `main` at github.com/Devth97/VIDZO-NEW.
+
+## Direction (decided)
+
+VIDZO is a **brand-ad studio**: paste a brand's website → editable on-brand 15 s vertical ads → quote → render. It competes with Fastlane (fastlane.ai) on: INR pricing via Razorpay, price shown before render, cheap HyperFrames motion ads (paid AI video only as opt-in), customer uploads never used for training. We build our own version and copy none of Fastlane's code, design, wording or names. REA was not used. See `reports/Fastlane teardown and VIDZO spec.md` (incl. the open-source shortlist) and `reports/VIDZO domain proven revenue niches.md` (₹7,999 four-ad pilot, go/kill test).
+
+## Built and pushed
+
+| Piece | Where |
+|---|---|
+| 3 HyperFrames ad templates (product reveal, offer drop, problem to fix), 1080×1920, 15 s, variable-driven, inside platform safe zones | `services/media-worker/templates/<id>/index.html` |
+| Shared template helper: live browser preview via `?preview#<json vars>`, clip visibility, loop | `services/media-worker/templates/_shared/preview.js` (copied into each template's `assets/`) |
+| Public copies for the app preview | `public/ad-templates/` — regenerate with `node scripts/sync-ad-templates.mjs` after editing templates |
+| Brand-kit parsing + ad drafting (pure, tested) | `src/lib/brand-kit.ts`, `tests/brand-kit.test.ts` |
+| Guarded brand fetch (https only, no IPs/local hosts, redirect re-check, 1.5 MB cap) + Shopify `/products.json` | `src/lib/server/brand-fetch.ts`, `POST /api/brand` (signed-in only; disabled in demo mode) |
+| Ad studio page: URL → brand kit → 3 live previews → edit copy → credit total | `src/app/(workspace)/ads/page.tsx`, sidebar item "Ad studio" |
+| Framing headers: templates allow same-origin framing; everything else stays `DENY` | `next.config.ts` |
+| UI/UX Pro Max skill (project-scoped, MIT) | `.claude/skills/ui-ux-pro-max` — run `python -I .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux` |
+
+Checks at handoff: `pnpm typecheck` clean, `vitest` 106 passed. Browser-verified in demo mode: sample brand loads and all three previews play. **Not verified:** reading a real website (needs `pnpm dev:local` signed in).
+
+Render a template locally: `cd services/media-worker/templates/<id> && node <hyperframes plugin-cli.mjs> render --workers auto --output <file>.mp4`.
+
+## In progress: polish the Ad studio (user asked for this)
+
+Rules pulled from UI/UX Pro Max, to apply:
+1. **No autoplay of three looping previews.** Add play/pause per card; pause off-screen (IntersectionObserver); under `prefers-reduced-motion` show a still frame (≈4.5 s product shot). Control via `postMessage` to the iframe (`preview.js` should accept `{vidzo:'play'|'pause'|'seek', t}` and post back progress for a scrub bar).
+2. **No blank first screen.** Load the sample brand on arrival with a clear "Sample brand — paste your site to make it yours" banner.
+3. **Loading feedback.** Skeleton cards with `aria-busy` while reading a site; keep the URL in the field after errors.
+4. **Stepper** 1 Brand → 2 Drafts → 3 Render.
+5. **Focused editing.** "Edit copy" expands that card to full width: big preview left, fields right.
+6. **Badges** on previews: "15 s · 9:16".
+7. **Preview font.** Templates use "Archivo Black", which the renderer has cached (`~/.cache/hyperframes/fonts/archivo-black`) but browsers don't. Bundle the font file (check its OFL licence) in each template's `assets/` with `@font-face` so preview and render match.
+
+Keep the warm beige editorial look (CLAUDE.md overrides the skill's indigo palette suggestion).
+
+## Next after polish
+
+1. **Connect HD rendering:** worker style `template:<id>` that takes a variables file (`--strict-variables --variables-file`), job + credit hold through the existing quote/jobs ledger, then enable the "Render HD MP4s" button. `MOTION_AD_CREDITS = 4` in `brand-kit.ts` is illustrative.
+2. Product photo upload for ads (when the site has none); rembg cut-outs in the worker.
+3. Voiceover (Chirp 3 HD Charon on GCP credits, or Kokoro).
+4. Razorpay packs + pilot outreach.
+
+## Machine notes
+
+- This laptop runs Windows **Smart App Control** (a consumer Windows 11 feature, not company IT); it blocks unsigned tools like Agent Reach. The user decides whether to change it; don't bypass it.
+- Use `corepack pnpm …` (plain `pnpm` isn't on PATH in Git Bash). `gcloud.cmd` in PowerShell.
+- Left uncommitted on purpose: `AGENTS.md`, `HANDOFF_TO_CLAUDE.md` edits and `handoff/*20261128*`/`*20261125*` files (others' work), `output/`, `public/icon*` files of unknown origin.
