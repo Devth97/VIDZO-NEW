@@ -1,0 +1,1 @@
+Source: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (MIT), commit 49ae512, copied 2026-12-04.
