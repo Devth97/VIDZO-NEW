@@ -23,7 +23,20 @@ Checks at handoff: `pnpm typecheck` clean, `vitest` 106 passed. Browser-verified
 
 Render a template locally: `cd services/media-worker/templates/<id> && node <hyperframes plugin-cli.mjs> render --workers auto --output <file>.mp4`.
 
-## In progress: polish the Ad studio (user asked for this)
+## Done 2026-12-04 (later): Ad studio polish
+
+All seven items below are in (Claude):
+- **Previews:** no autoplay. Each card has play/pause, a scrub bar and a time readout, and pauses off-screen. Under reduced motion it shows a still frame with a note.
+- **Template messages:** `preview.js` accepts `{vidzo:'play'|'pause'|'seek', t}` from the same-origin parent and posts `{vidzo:'progress', t, d, playing}` back. `?preview&paused&at=4.5` opens on a still.
+- **Sample brand** on arrival, with a "Sample brand" banner.
+- **Loading:** skeleton cards with `aria-busy` while a site is read; the URL is kept after errors.
+- **Stepper:** Brand → Drafts → Render.
+- **Editing:** "Edit copy" opens the ad full-width, with a large preview and its fields side by side.
+- **Badges:** "15 s · 9:16".
+- **Font:** Archivo Black (SIL OFL 1.1) is bundled in `templates/_shared` with `@font-face`. `scripts/sync-ad-templates.mjs` now copies `_shared/*` into every template's `assets/` before syncing to `public/`. The licence is in `licenses/archivo-black-OFL.txt`.
+- **Checks:** typecheck clean, 106 tests pass. Browser-checked in demo mode: still frames on load, play advances only the pressed card, and the editor expands full-width.
+
+## Was in progress: polish the Ad studio (user asked for this)
 
 Rules pulled from UI/UX Pro Max, to apply:
 1. **No autoplay of three looping previews.** Add play/pause per card; pause off-screen (IntersectionObserver); under `prefers-reduced-motion` show a still frame (≈4.5 s product shot). Control via `postMessage` to the iframe (`preview.js` should accept `{vidzo:'play'|'pause'|'seek', t}` and post back progress for a scrub bar).

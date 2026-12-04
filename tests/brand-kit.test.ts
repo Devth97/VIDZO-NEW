@@ -36,6 +36,8 @@ describe('brand kit', () => {
     const ps = draftAd('problem-solution', kit, kit.products[0]);
     expect(ps.problem).toBe('Add the problem it solves');
     for (const t of ['product-reveal', 'offer-drop', 'problem-solution'] as const) expect(previewUrl(t, draftAd(t, kit, kit.products[0]))).toMatch(new RegExp('^/ad-templates/' + t + '/index\\.html\\?preview#'));
+    expect(previewUrl('offer-drop', {}, { paused: true })).toBe('/ad-templates/offer-drop/index.html?preview&paused&at=4.5#%7B%7D');
+    expect(previewUrl('offer-drop', {}, { paused: true, at: 2 })).toContain('&paused&at=2#');
   });
 });
 

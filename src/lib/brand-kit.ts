@@ -170,4 +170,8 @@ export function sampleKit(): BrandKit {
 }
 
 /** Preview URL for the live in-browser template preview. Variables travel in the hash, never to a server. */
-export const previewUrl = (t: TemplateId, v: AdVariables) => `/ad-templates/${t}/index.html?preview#${encodeURIComponent(JSON.stringify(v))}`;
+/** The still frame used for posters and reduced motion: the product shot is on screen in every template. */
+export const POSTER_AT = 4.5;
+/** Live preview URL. `paused` starts on a still frame (`at` seconds) instead of playing; see templates/_shared/preview.js. */
+export const previewUrl = (t: TemplateId, v: AdVariables, o: { paused?: boolean; at?: number } = {}) =>
+  `/ad-templates/${t}/index.html?preview${o.paused ? `&paused&at=${o.at ?? POSTER_AT}` : ''}#${encodeURIComponent(JSON.stringify(v))}`;
