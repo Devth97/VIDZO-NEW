@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brandName","type":"string","label":"Brand name","default":"Sundrop","maxLength":30},
+  {"id":"productName","type":"string","label":"Product name","default":"Blood Orange Fizz","maxLength":40},
+  {"id":"presenter","type":"string","label":"AI presenter photo","default":"assets/creator-1.webp"},
+  {"id":"hook","type":"string","label":"Presenter hook","default":"Your 4 pm slump just met its match","maxLength":48},
+  {"id":"line2","type":"string","label":"Second line","default":"Real fruit and lightly sparkling","maxLength":40},
+  {"id":"benefit1","type":"string","label":"Benefit 1","default":"Zero added sugar","maxLength":28},
+  {"id":"benefit2","type":"string","label":"Benefit 2","default":"Under 40 calories","maxLength":28},
+  {"id":"price","type":"string","label":"Price","default":"&#8377;79","maxLength":12},
+  {"id":"cta","type":"string","label":"Call to action","default":"Shop at sundrop.in","maxLength":28},
+  {"id":"brand","type":"color","label":"Brand colour","default":"#c2410c"},
+  {"id":"ink","type":"color","label":"Text on brand","default":"#fff4e0"},
+  {"id":"accent","type":"color","label":"Accent colour","default":"#2f3a1f"},
+  {"id":"accentInk","type":"color","label":"Text on accent","default":"#fff4e0"},
+  {"id":"product","type":"string","label":"Product photo","default":"assets/product.webp"},
+  {"id":"logo","type":"string","label":"Logo","default":"assets/logo.svg"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/preview.js"></script>
+    <style>
+      :root { --brand: #c2410c; --ink: #fff4e0; --accent: #2f3a1f; --accentInk: #fff4e0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--brand); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink); }
+      #bg { position: absolute; inset: 0; background: var(--brand); }
+      #bg-glow { position: absolute; left: -300px; top: -200px; width: 1700px; height: 1700px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 60%); }
+      #creator { position: absolute; inset: 0; overflow: hidden; background: #2a2622; }
+      #creator img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 1100px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%); }
+      #tag { position: absolute; left: 130px; top: 290px; padding: 14px 30px; border-radius: 999px; background: var(--ink); color: var(--brand); font-weight: 900; font-size: 34px; letter-spacing: 0.14em; text-transform: uppercase; }
+      #ailabel { position: absolute; left: 130px; top: 372px; padding: 8px 18px; border-radius: 10px; background: #141210; color: #fff; font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
+      #hook { position: absolute; left: 130px; right: 290px; top: 860px; text-align: center; font-weight: 900; font-size: 62px; line-height: 1.32; }
+      #hook .w { display: inline-block; margin: 0 4px 10px; padding: 2px 14px 6px; border-radius: 14px; background: #ffffff; color: #141210; }
+      #hook .w.hot { background: var(--brand); color: var(--ink); }
+      #pip { position: absolute; left: 600px; top: 290px; width: 190px; height: 190px; border-radius: 50%; overflow: hidden; border: 8px solid var(--ink); box-shadow: 0 18px 40px rgba(0,0,0,0.3); background: #2a2622; }
+      #pip img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+      #card { position: absolute; left: 150px; top: 450px; width: 520px; height: 640px; border-radius: 44px; background: #ffffff; padding: 16px; box-shadow: 0 60px 120px rgba(0,0,0,0.35); }
+      #card-photo { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: #f3efe6; }
+      #card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #bubble { position: absolute; left: 130px; right: 290px; top: 1080px; padding: 26px 34px; border-radius: 34px; background: #ffffff; color: #141210; font-weight: 800; font-size: 44px; line-height: 1.2; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+      #benefits { position: absolute; left: 130px; right: 290px; top: 860px; }
+      .pill { display: flex; align-items: center; gap: 20px; margin-top: 26px; padding: 22px 30px; border-radius: 999px; background: var(--accent); color: var(--accentInk); font-weight: 800; font-size: 38px; box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+      .tick { flex: 0 0 auto; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--brand); color: var(--ink); font-size: 32px; font-weight: 900; }
+      #endlogo { position: absolute; left: 130px; right: 290px; top: 560px; display: flex; justify-content: center; }
+      #endlogo img { height: 110px; width: auto; }
+      #price { position: absolute; left: 130px; right: 290px; top: 720px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 190px; line-height: 1; letter-spacing: -0.03em; }
+      #cta { position: absolute; left: 130px; right: 290px; top: 1000px; height: 150px; border-radius: 999px; background: var(--accent); color: var(--accentInk); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 46px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <div id="bg"><div id="bg-glow"></div></div>
+      <div id="creator" class="clip" data-start="0" data-duration="4.1" data-track-index="1"><img id="creator-img" data-var-src="presenter" src="assets/creator-1.webp" alt="" /><div id="shade"></div></div>
+      <div id="tag" class="clip" data-start="0" data-duration="3.7" data-track-index="5"><span data-var-text="brandName">Sundrop</span></div>
+      <div id="hook" class="clip" data-start="0" data-duration="3.7" data-track-index="2"><span id="hook-text" data-var-text="hook">Your 4 pm slump just met its match</span></div>
+      <div id="ailabel" class="clip" data-start="0" data-duration="15" data-track-index="6">AI presenter</div>
+      <div id="card" class="clip" data-start="3.5" data-duration="11.5" data-track-index="3"><div id="card-photo"><img id="photo" data-var-src="product" src="assets/product.webp" alt="" /></div></div>
+      <div id="pip" class="clip" data-start="3.7" data-duration="11.3" data-track-index="4"><img id="pip-img" data-var-src="presenter" src="assets/creator-1.webp" alt="" /></div>
+      <div id="bubble" class="clip" data-start="4.0" data-duration="4.4" data-track-index="2"><span data-var-text="line2">Real fruit and lightly sparkling</span></div>
+      <div id="benefits" class="clip" data-start="8.6" data-duration="3.0" data-track-index="2">
+        <div id="f1" class="pill"><span class="tick">&#10003;</span><span data-var-text="benefit1">Zero added sugar</span></div>
+        <div id="f2" class="pill"><span class="tick">&#10003;</span><span data-var-text="benefit2">Under 40 calories</span></div>
+      </div>
+      <div id="endlogo" class="clip" data-start="11.6" data-duration="3.4" data-track-index="5"><img id="logo-img" data-var-src="logo" src="assets/logo.svg" alt="" /></div>
+      <div id="price" class="clip" data-start="11.8" data-duration="3.2" data-track-index="2" data-var-text="price">&#8377;79</div>
+      <div id="cta" class="clip" data-start="12.2" data-duration="2.8" data-track-index="3"><span data-var-text="cta">Shop at sundrop.in</span></div>
+    </div>
+    <script>
+      const v = VidzoTemplate.vars();
+      // Caption-style hook: each word its own chip; the last two words carry the brand colour.
+      const ht = document.querySelector("#hook-text");
+      const words = (v.hook || ht.textContent).trim().split(/\s+/);
+      ht.innerHTML = words.map((w, i) => '<span class="w' + (i >= words.length - 2 ? ' hot' : '') + '" id="hw' + i + '"></span>').join("");
+      words.forEach((w, i) => { document.querySelector("#hw" + i).textContent = w; });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#bg-glow", { x: 0, y: 0 }, { x: 220, y: 360, duration: 15, ease: "none" }, 0);
+      // 0-3.7 s: presenter full-bleed, slow push-in, caption words pop.
+      tl.fromTo("#creator-img", { scale: 1.04 }, { scale: 1.14, duration: 4.1, ease: "none" }, 0);
+      tl.fromTo("#hook .w", { opacity: 0.25, scale: 0.7, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: "back.out(2.6)", stagger: 0.2 }, 0);
+      tl.fromTo("#tag", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3 }, 0.1);
+      tl.to(["#hook", "#tag"], { opacity: 0, duration: 0.25 }, 3.45);
+      // 3.5-8.4 s: presenter tucks into a corner bubble; product card and second line arrive.
+      tl.to("#creator", { opacity: 0, scale: 0.85, duration: 0.45, ease: "power2.in" }, 3.6);
+      tl.fromTo("#pip", { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, 3.7);
+      tl.fromTo("#pip", { y: 0 }, { y: -10, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 15, immediateRender: false }, 4.3);
+      tl.fromTo("#card", { y: 1400, rotation: 8 }, { y: 0, rotation: -2, duration: 0.65, ease: "back.out(1.4)" }, 3.5);
+      tl.fromTo("#photo", { scale: 1.05 }, { scale: 1.2, duration: 11.5, ease: "none" }, 3.5);
+      tl.fromTo("#bubble", { opacity: 0, y: 60, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 4.0);
+      tl.to("#bubble", { opacity: 0, y: 30, duration: 0.25 }, 8.15);
+      tl.to("#card", { y: -110, scale: 0.6, rotation: 3, duration: 0.55, ease: "power3.inOut" }, 8.3);
+      // 8.6-11.6 s: two proof points.
+      tl.fromTo("#f1", { opacity: 0, x: -900 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.3)" }, 8.7);
+      tl.fromTo("#f2", { opacity: 0, x: -900 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.3)" }, 9.6);
+      tl.to("#benefits", { opacity: 0, x: 200, duration: 0.25, ease: "power2.in" }, 11.3);
+      // 11.6-15 s: price and call to action, presenter still in the corner.
+      tl.to("#card", { y: -110, scale: 0.0001, duration: 0.3, ease: "power2.in" }, 11.3);
+      tl.fromTo("#logo-img", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+      tl.fromTo("#price", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 11.8);
+      tl.fromTo("#cta", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.2);
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 12.8);
+      window.__timelines["main"] = tl;
+      VidzoTemplate.finish(tl);
+    </script>
+  </body>
+</html>

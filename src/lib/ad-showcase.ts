@@ -5,10 +5,11 @@ export function showcaseKit(id: TemplateId): BrandKit {
   const item = {
     'product-reveal': { name: 'FORM / sample', title: 'The blue collection', tagline: 'A new perspective on your routine', description: 'Cobalt glass. A considered ritual. A quieter moment.', brand: '#203d88', accent: '#e8ddc9' },
     'offer-drop': { name: 'LOOP / sample', title: 'The listening collection', tagline: 'Find your own frequency', description: 'Burgundy finish. Sculptural form. Everyday listening.', brand: '#6b2437', accent: '#edc7b9' },
+    'creator-hook': { name: 'FORM / sample', title: 'The blue collection', tagline: 'Have you seen the new blue collection?', description: 'Cobalt glass. A considered ritual. A quieter moment.', brand: '#203d88', accent: '#e8ddc9' },
     'problem-solution': { name: 'DAY / sample', title: 'The everyday tumbler', tagline: 'Make room for a slower morning', description: 'Sage finish. Simple silhouette. Ready for your routine.', brand: '#46553a', accent: '#e9dfc9' },
   }[id];
   return { url: '', name: item.name, tagline: item.tagline, description: item.description, logo: 'assets/showcase-sample-v2.svg', brand: item.brand, accent: item.accent,
-    products: [{ title: item.title, price: '', oldPrice: '', image: `assets/showcase-${id}-v2.webp`, description: item.description, url: '' }] };
+    products: [{ title: item.title, price: '', oldPrice: '', image: `assets/showcase-${id === 'creator-hook' ? 'product-reveal' : id}-v2.webp`, description: item.description, url: '' }] };
 }
 
 export function showcaseDraft(id: TemplateId): AdVariables {

@@ -9,11 +9,13 @@ const beats: Record<TemplateId, string[]> = {
   'product-reveal': ['Lead with a hook', 'Show the product & benefits', 'Close with price & CTA'],
   'offer-drop': ['Open with your offer', 'Show the product & price', 'Add your code & terms'],
   'problem-solution': ['Name the problem', 'Introduce your product', 'Show benefits & CTA'],
+  'creator-hook': ['An AI presenter opens with your hook', 'Show the product & benefits', 'Close with price & CTA'],
 };
 const descriptions: Record<TemplateId, string> = {
   'product-reveal': 'Put your product in the spotlight, then bring its benefits, price and next step into focus.',
   'offer-drop': 'Lead with the offer. Follow with your product, price and the details your customer needs.',
   'problem-solution': 'Start with an everyday problem. Introduce your product and explain how it helps.',
+  'creator-hook': 'A creator-style opener with an AI presenter, clearly labelled, then your product, price and next step.',
 };
 
 /** Uses the actual Ad studio templates, with fictional sample copy. */

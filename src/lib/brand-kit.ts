@@ -7,7 +7,7 @@
 export type BrandProduct = { title: string; price: string; oldPrice: string; image: string; description: string; url: string };
 export type BrandKit = { url: string; name: string; tagline: string; description: string; logo: string; brand: string; accent: string; products: BrandProduct[] };
 
-export type TemplateId = 'product-reveal' | 'offer-drop' | 'problem-solution';
+export type TemplateId = 'product-reveal' | 'offer-drop' | 'problem-solution' | 'creator-hook';
 export type AdField = { id: string; label: string; max: number; optional?: boolean };
 export type AdTemplate = { id: TemplateId; name: string; job: string; fields: AdField[] };
 
@@ -17,8 +17,14 @@ const close: AdField[] = [{ id: 'price', label: 'Price', max: 12 }, { id: 'cta',
 export const adTemplates: AdTemplate[] = [
   { id: 'product-reveal', name: 'Product reveal', job: 'Hook, hero shot, three benefits, price and call to action.', fields: [...common, { id: 'hook', label: 'Hook headline', max: 48 }, { id: 'benefit1', label: 'Benefit 1', max: 32 }, { id: 'benefit2', label: 'Benefit 2', max: 32 }, { id: 'benefit3', label: 'Benefit 3', max: 32 }, ...close, { id: 'oldPrice', label: 'Was price', max: 12, optional: true }] },
   { id: 'offer-drop', name: 'Offer drop', job: 'The offer first, then the product, the code and the price.', fields: [...common, { id: 'offer', label: 'Offer headline', max: 14 }, { id: 'offerLine', label: 'Offer detail', max: 32 }, { id: 'code', label: 'Discount code', max: 16, optional: true }, { id: 'validity', label: 'Offer terms', max: 32, optional: true }, ...close, { id: 'oldPrice', label: 'Was price', max: 12, optional: true }] },
+  { id: 'creator-hook', name: 'Creator hook', job: 'An AI presenter opens with your hook, then the product, two benefits and the price. Labelled as AI.', fields: [...common, { id: 'hook', label: 'Presenter hook', max: 48 }, { id: 'line2', label: 'Second line', max: 40 }, { id: 'benefit1', label: 'Benefit 1', max: 28 }, { id: 'benefit2', label: 'Benefit 2', max: 28 }, ...close] },
   { id: 'problem-solution', name: 'Problem to fix', job: 'Name the problem, flood in the brand, show the fix and two proof points.', fields: [...common, { id: 'problem', label: 'The problem', max: 44 }, { id: 'problemDetail', label: 'Problem detail', max: 40 }, { id: 'solution', label: 'The fix', max: 40 }, { id: 'benefit1', label: 'Benefit 1', max: 28 }, { id: 'benefit2', label: 'Benefit 2', max: 28 }, ...close] },
 ];
+
+/** AI-generated presenter stills made by the VIDZO team (fictional people; see creators-provenance.txt). */
+export const presenters = Array.from({ length: 7 }, (_, i) => `assets/creator-${i + 1}.webp`);
+/** A stable presenter per brand, so different brands don't all open with the same face. */
+export const presenterFor = (key: string) => presenters[[...key].reduce((n, c) => n + c.charCodeAt(0), 0) % presenters.length];
 
 /** Illustrative until measured: a motion-template render is cheap compute, so it is priced low. */
 export const MOTION_AD_CREDITS = 4;
@@ -152,6 +158,7 @@ export function draftAd(t: TemplateId, kit: BrandKit, product: BrandProduct): Ad
     product: product.image || 'assets/product.webp', logo: kit.logo || 'assets/logo.svg',
   };
   if (t === 'product-reveal') return { ...base, hook: fit(kit.tagline && kit.tagline !== kit.name ? kit.tagline : 'Meet ' + product.title, 48), benefit1: b[0] ?? 'Add a benefit', benefit2: b[1] ?? 'Add a benefit', benefit3: b[2] ?? 'Add a benefit' };
+  if (t === 'creator-hook') return { ...base, presenter: presenterFor(kit.name + product.title), hook: fit(kit.tagline && kit.tagline !== kit.name ? kit.tagline : 'Have you tried ' + product.title + '?', 48), line2: fit(b[0] ?? product.title, 40), benefit1: b[1] ?? 'Add a benefit', benefit2: b[2] ?? 'Add a benefit' };
   if (t === 'offer-drop') return { ...base, offer: product.oldPrice ? percentOff(product.price, product.oldPrice) || 'NOW ON' : 'NEW', offerLine: fit('on ' + product.title, 32), code: '', validity: '' };
   return { ...base, problem: 'Add the problem it solves', problemDetail: '', solution: fit(b[0] ?? product.title, 40), benefit1: b[1] ?? 'Add a benefit', benefit2: b[2] ?? 'Add a benefit' };
 }

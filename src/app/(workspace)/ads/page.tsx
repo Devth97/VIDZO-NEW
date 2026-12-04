@@ -101,7 +101,7 @@ export default function AdStudioPage() {
   // Never a blank first screen: the sample brand is loaded on arrival and labelled as such.
   const [kit, setKit] = useState<BrandKit>(sampleKit), [isSample, setIsSample] = useState(true), [productIx, setProductIx] = useState(0);
   const [drafts, setDrafts] = useState<Drafts>(() => draftsFor(sampleKit(), 0)), [editing, setEditing] = useState<TemplateId | null>(null);
-  const [picked, setPicked] = useState<TemplateId[]>(['product-reveal', 'offer-drop', 'problem-solution']);
+  const [picked, setPicked] = useState<TemplateId[]>(['product-reveal', 'offer-drop', 'problem-solution', 'creator-hook']);
 
   useEffect(() => {
     const selected = new URLSearchParams(window.location.search).get('template');
@@ -167,7 +167,7 @@ export default function AdStudioPage() {
       <button type="button" className="text-button !min-h-9" onClick={() => urlField.current?.focus()} disabled={demo}>Use my website</button>
     </div>}
 
-    {busy ? <section aria-busy="true" aria-live="polite" className="grid gap-5 md:grid-cols-3">
+    {busy ? <section aria-busy="true" aria-live="polite" className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
       <p className="sr-only">Reading your site…</p>
       {adTemplates.map(t => <div key={t.id} className="glass-card">
         <div className="luxe-skeleton mx-auto aspect-[9/16] w-full max-w-[270px] rounded-[26px]"/>
@@ -194,7 +194,7 @@ export default function AdStudioPage() {
       </section>
 
       <div className="section-head"><h2 className="text-lg">Your ad drafts</h2><span className="text-xs text-[var(--muted)]">Every line is editable. Nothing is published or rendered until you choose.</span></div>
-      <div className="grid gap-5 md:grid-cols-3">{adTemplates.map(t => {
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">{adTemplates.map(t => {
         const on = picked.includes(t.id), open = editing === t.id;
         const select = <button type="button" className={'button !min-h-9 !px-3 !py-1 text-xs ' + (on ? 'primary' : 'secondary')} aria-pressed={on} onClick={() => setPicked(on ? picked.filter(x => x !== t.id) : [...picked, t.id])}>{on ? <><Check size={14}/>Selected</> : 'Select'}</button>;
         return <article key={t.id} className={'glass-card ' + (on ? 'is-selected ' : '') + (open ? 'md:col-span-3' : '')}>

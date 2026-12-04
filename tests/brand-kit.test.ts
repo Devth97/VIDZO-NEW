@@ -51,3 +51,16 @@ describe('brand fetch guard', async () => {
     expect(() => assertPublicUrl(u)).toThrow();
   });
 });
+
+describe('creator hook', async () => {
+  const { draftAd, presenters, presenterFor, sampleKit: kitOf, adTemplates } = await import('@/lib/brand-kit');
+  it('drafts a presenter ad from the brand’s own words with a stable AI presenter', () => {
+    const kit = kitOf();
+    const ad = draftAd('creator-hook', kit, kit.products[0]);
+    expect(presenters).toContain(ad.presenter);
+    expect(presenterFor('Sundrop')).toBe(presenterFor('Sundrop'));
+    expect(ad.hook).toBe('Your 4 pm slump just met its match');
+    expect(ad.line2).toBe('Real fruit, zero added sugar');
+    expect(adTemplates.find(t => t.id === 'creator-hook')?.job).toMatch(/AI/);
+  });
+});
