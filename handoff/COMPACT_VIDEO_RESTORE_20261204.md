@@ -7,3 +7,7 @@ These are user-supplied creative references, not VIDZO customer results or a dem
 All four previews use muted, inline, looping autoplay, with no native controls or pause buttons. Existing shared playback logic only loads visible videos, pauses them off-screen/in hidden tabs, and shows posters for reduced-motion or data-saving preferences. Mobile uses a horizontal swipe row rather than a vertical stack.
 
 The particle-text effect is restored above the dinosaur walkthrough with the heading “Your brand. In motion.” and a compact product/format chip. It replaces the previous heading, preserving the short page. The screen-reader heading and pre-canvas fallback remain ordinary HTML text. No unrelated black-hole example topic is copied from the inspiration screenshot.
+
+## Original fan restored
+
+The default collection now restores the original seven product-story videos: street tote, truck reveal, cat bed, poolside bag, headphones, web sneakers and checkered mug. All existing files are reused from `public/media/references/`. A second collection selector retains the four newer references in the same section. Desktop uses the requested fan arrangement with inset space for the rotated edge cards; mobile uses horizontal swipe. Both collections autoplay silently without video controls. Browser verification confirmed all seven original videos playing with muted=true and controls=false, collection switching, and no page-wide overflow at 320/390/768/1440 px. Production build passed.
