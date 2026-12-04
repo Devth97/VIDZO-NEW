@@ -64,3 +64,35 @@ describe('creator hook', async () => {
     expect(adTemplates.find(t => t.id === 'creator-hook')?.job).toMatch(/AI/);
   });
 });
+
+describe('motion templates', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { adTemplates, draftAd, sampleKit: kitOf } = await import('@/lib/brand-kit');
+  it.each(adTemplates.map(t => t.id))('%s declares every editable field and ships its own assets', id => {
+    const dir = 'services/media-worker/templates/' + id;
+    const html = readFileSync(dir + '/index.html', 'utf8');
+    const declared = (JSON.parse(html.match(/data-composition-variables='([^']*)'/)![1]) as { id: string; maxLength?: number }[]);
+    for (const f of adTemplates.find(t => t.id === id)!.fields) {
+      const d = declared.find(x => x.id === f.id);
+      expect(d, f.id).toBeTruthy();
+      expect(d!.maxLength, f.id).toBe(f.max);
+    }
+    for (const a of ['gsap.min.js', 'preview.js', 'product.webp', 'logo.svg']) expect(existsSync(dir + '/assets/' + a), a).toBe(true);
+    if (html.includes('Archivo Black')) expect(existsSync(dir + '/assets/ArchivoBlack-Regular.ttf')).toBe(true);
+  });
+  it('drafts the new formats from the brand’s own words and leaves gaps visible', () => {
+    const kit = kitOf();
+    const facts = draftAd('fact-sheet', kit, kit.products[0]);
+    expect(facts.headline).toBe('The truth about Blood Orange Fizz');
+    expect(facts.fact1).toBe('Real fruit, zero added sugar');
+    expect(facts.fact4).toBe('Add a fact');
+    expect(facts.trust).toBe('');
+    expect(draftAd('expect-reality', kit, kit.products[0]).expectation).toBe('Add the expectation');
+    expect(draftAd('chalk-talk', kit, kit.products[0]).word.length).toBeLessThanOrEqual(10);
+  });
+  it('opens the expectation-vs-reality still once the pile has landed', async () => {
+    const { previewUrl } = await import('@/lib/brand-kit');
+    expect(previewUrl('expect-reality', {}, { paused: true })).toContain('&paused&at=7#');
+    expect(previewUrl('fact-sheet', {}, { paused: true })).toContain('&paused&at=4.5#');
+  });
+});

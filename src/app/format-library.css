@@ -26,4 +26,7 @@
 .format-live-stage.campaign-product-reveal{background:#e1e6ee;background-image:radial-gradient(ellipse at 50% 30%,#f8f7f0,transparent 80%)}
 .live-format-card .format-live-stage.campaign-offer-drop{background:#eedcda;background-image:radial-gradient(ellipse at 50% 30%,#fcf1e7,transparent 80%)}
 .live-format-card .format-live-stage.campaign-problem-solution{background:#e3e7da;background-image:radial-gradient(ellipse at 50% 30%,#fcf8e9,transparent 80%)}
+.live-format-card .format-live-stage.campaign-chalk-talk{background:#dfe3da;background-image:radial-gradient(ellipse at 50% 30%,#f7f6ee,transparent 80%)}
+.live-format-card .format-live-stage.campaign-expect-reality{background:#ecdcd6;background-image:radial-gradient(ellipse at 50% 30%,#fcf3ea,transparent 80%)}
+.live-format-card .format-live-stage.campaign-fact-sheet{background:#dfe4ee;background-image:radial-gradient(ellipse at 50% 30%,#f7f7f2,transparent 80%)}
 @media(max-width:900px){.format-live-portrait{inline-size:min(100%,210px)}}
