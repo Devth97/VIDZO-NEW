@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brandName","type":"string","label":"Brand name","default":"Sundrop","maxLength":30},
+  {"id":"productName","type":"string","label":"Product name","default":"Blood Orange Fizz","maxLength":40},
+  {"id":"offer","type":"string","label":"Offer headline","default":"20% OFF","maxLength":14},
+  {"id":"offerLine","type":"string","label":"Offer detail","default":"on your first 6-pack","maxLength":32},
+  {"id":"code","type":"string","label":"Discount code (optional)","default":"FIZZ20","maxLength":16},
+  {"id":"validity","type":"string","label":"Offer terms (optional)","default":"Valid while the offer runs","maxLength":32},
+  {"id":"price","type":"string","label":"Price","default":"&#8377;379","maxLength":12},
+  {"id":"oldPrice","type":"string","label":"Was price (optional)","default":"&#8377;474","maxLength":12},
+  {"id":"cta","type":"string","label":"Call to action","default":"Shop at sundrop.in","maxLength":28},
+  {"id":"brand","type":"color","label":"Brand colour","default":"#c2410c"},
+  {"id":"ink","type":"color","label":"Text on brand","default":"#fff4e0"},
+  {"id":"accent","type":"color","label":"Accent colour","default":"#2f3a1f"},
+  {"id":"accentInk","type":"color","label":"Text on accent","default":"#fff4e0"},
+  {"id":"product","type":"string","label":"Product photo","default":"assets/product.webp"},
+  {"id":"logo","type":"string","label":"Logo","default":"assets/logo.svg"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/preview.js"></script>
+    <style>
+      :root { --brand: #c2410c; --ink: #fff4e0; --accent: #2f3a1f; --accentInk: #fff4e0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--brand); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink); }
+      #bg { position: absolute; inset: 0; background: var(--brand); }
+      #rays { position: absolute; left: -460px; top: 60px; width: 2000px; height: 2000px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.09) 0deg 9deg, rgba(255,255,255,0) 9deg 18deg); }
+      #dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.16) 3px, transparent 3.5px); background-size: 54px 54px; }
+      #tag { position: absolute; left: 130px; top: 290px; padding: 14px 30px; border-radius: 999px; background: var(--ink); color: var(--brand); font-weight: 900; font-size: 34px; letter-spacing: 0.14em; text-transform: uppercase; }
+      #offerbox { position: absolute; left: 130px; right: 290px; top: 470px; }
+      #offer { font-family: "Archivo Black", sans-serif; font-size: 168px; line-height: 0.95; letter-spacing: -0.03em; }
+      #offerline { margin-top: 26px; font-weight: 800; font-size: 50px; line-height: 1.15; }
+      #card { position: absolute; left: 170px; top: 300px; width: 580px; height: 760px; border-radius: 48px; background: #ffffff; padding: 18px; box-shadow: 0 60px 120px rgba(0,0,0,0.35); }
+      #card-photo { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #f3efe6; }
+      #card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #sticker { position: absolute; left: 560px; top: 250px; width: 230px; height: 230px; border-radius: 50%; background: var(--accent); color: var(--accentInk); display: grid; place-items: center; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 48px; line-height: 1; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+      #pname { position: absolute; left: 130px; right: 290px; top: 1095px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 62px; line-height: 1.05; }
+      #claim { position: absolute; left: 130px; right: 290px; top: 560px; text-align: center; }
+      #claim-label { font-weight: 800; font-size: 40px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
+      #coupon { position: relative; margin-top: 30px; padding: 42px 20px; border-radius: 34px; border: 8px dashed var(--ink); font-family: "Archivo Black", sans-serif; font-size: 104px; letter-spacing: 0.04em; }
+      #validity { margin-top: 34px; font-weight: 700; font-size: 38px; opacity: 0.9; }
+      #endlogo { position: absolute; left: 130px; right: 290px; top: 360px; display: flex; justify-content: center; }
+      #endlogo img { height: 110px; width: auto; }
+      #pricebox { position: absolute; left: 130px; right: 290px; top: 560px; text-align: center; }
+      #old { font-family: "Archivo Black", sans-serif; font-size: 72px; opacity: 0.7; position: relative; display: inline-block; }
+      #old-strike { position: absolute; left: -10px; right: -10px; top: 50%; height: 10px; background: var(--accent); border-radius: 6px; transform-origin: 0 50%; }
+      #price { font-family: "Archivo Black", sans-serif; font-size: 190px; line-height: 1; letter-spacing: -0.03em; }
+      #cta { position: absolute; left: 130px; right: 290px; top: 1000px; height: 150px; border-radius: 999px; background: var(--accent); color: var(--accentInk); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 46px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <div id="bg"><div id="rays"></div><div id="dots"></div></div>
+      <div id="tag" class="clip" data-start="0" data-duration="3.1" data-track-index="5"><span data-var-text="brandName">Sundrop</span></div>
+      <div id="offerbox" class="clip" data-start="0" data-duration="3.1" data-track-index="1"><div id="offer" data-var-text="offer">20% OFF</div><div id="offerline" data-var-text="offerLine">on your first 6-pack</div></div>
+      <div id="card" class="clip" data-start="2.9" data-duration="12.1" data-track-index="2"><div id="card-photo"><img id="photo" data-var-src="product" src="assets/product.webp" alt="" /></div></div>
+      <div id="sticker" class="clip" data-start="3.5" data-duration="4.6" data-track-index="3"><span data-var-text="offer">20% OFF</span></div>
+      <div id="pname" class="clip" data-start="3.6" data-duration="4.5" data-track-index="4"><span data-var-text="productName">Blood Orange Fizz</span></div>
+      <div id="claim" class="clip" data-start="8.3" data-duration="3.4" data-track-index="4"><div id="claim-label">Use code</div><div id="coupon" data-var-text="code">FIZZ20</div><div id="validity" data-var-text="validity">Valid while the offer runs</div></div>
+      <div id="endlogo" class="clip" data-start="11.6" data-duration="3.4" data-track-index="5"><img id="logo-img" data-var-src="logo" src="assets/logo.svg" alt="" /></div>
+      <div id="pricebox" class="clip" data-start="11.7" data-duration="3.3" data-track-index="4"><div><span id="old"><span data-var-text="oldPrice">&#8377;474</span><span id="old-strike" data-layout-allow-occlusion></span></span></div><div id="price" data-var-text="price">&#8377;379</div></div>
+      <div id="cta" class="clip" data-start="12.3" data-duration="2.7" data-track-index="3"><span data-var-text="cta">Shop at sundrop.in</span></div>
+    </div>
+    <script>
+      const v = VidzoTemplate.vars();
+      if (v.oldPrice === "") document.querySelector("#old").style.display = "none";
+      if (v.code === "") { document.querySelector("#claim-label").textContent = "Offer"; document.querySelector("#coupon").textContent = v.offer || "20% OFF"; }
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#rays", { rotation: 0 }, { rotation: 60, duration: 15, ease: "none" }, 0);
+      tl.fromTo("#dots", { y: 0 }, { y: -216, duration: 15, ease: "none" }, 0);
+      // 0-3.1 s: the offer slams in.
+      tl.fromTo("#offer", { opacity: 0.2, scale: 1.6, rotation: -6 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.45, ease: "back.out(2.2)" }, 0);
+      tl.fromTo("#offerline", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.45);
+      tl.fromTo("#offer", { x: 0 }, { x: 14, duration: 0.07, repeat: 5, yoyo: true, ease: "none", immediateRender: false }, 0.5);
+      tl.to(["#offerbox", "#tag"], { opacity: 0, y: -100, duration: 0.3, ease: "power2.in" }, 2.8);
+      // 2.9-8.1 s: product card with the offer sticker.
+      tl.fromTo("#card", { y: 1500, rotation: -8 }, { y: 0, rotation: 2, duration: 0.7, ease: "back.out(1.4)" }, 2.9);
+      tl.fromTo("#photo", { scale: 1.05 }, { scale: 1.2, duration: 12, ease: "none" }, 2.9);
+      tl.fromTo("#sticker", { scale: 0, rotation: -120 }, { scale: 1, rotation: 12, duration: 0.5, ease: "back.out(2)" }, 3.5);
+      tl.fromTo("#sticker", { rotation: 12 }, { rotation: -6, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, 4.0);
+      tl.fromTo("#pname", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.6);
+      tl.to(["#pname", "#sticker"], { opacity: 0, duration: 0.25 }, 7.85);
+      tl.to("#card", { y: -330, scale: 0.36, rotation: -4, duration: 0.55, ease: "power3.inOut" }, 8.0);
+      // 8.3-11.7 s: how to claim it.
+      tl.fromTo("#claim-label", { opacity: 0, y: 30 }, { opacity: 0.9, y: 0, duration: 0.35 }, 8.4);
+      tl.fromTo("#coupon", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 8.6);
+      tl.fromTo("#validity", { opacity: 0 }, { opacity: 0.9, duration: 0.4 }, 9.2);
+      tl.to("#claim", { opacity: 0, x: 200, duration: 0.25, ease: "power2.in" }, 11.4);
+      // 11.6-15 s: price and CTA.
+      tl.to("#card", { y: -330, scale: 0.0001, duration: 0.3, ease: "power2.in" }, 11.35);
+      tl.fromTo("#logo-img", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+      tl.fromTo("#old", { opacity: 0 }, { opacity: 0.7, duration: 0.3 }, 11.7);
+      tl.fromTo("#old-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out" }, 12.0);
+      tl.fromTo("#price", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 12.15);
+      tl.fromTo("#cta", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.3);
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 12.9);
+      window.__timelines["main"] = tl;
+      VidzoTemplate.finish(tl);
+    </script>
+  </body>
+</html>

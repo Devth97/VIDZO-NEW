@@ -20,6 +20,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="assets/gsap.min.js"></script>
+    <script src="assets/preview.js"></script>
     <style>
       :root { --brand: #c2410c; --ink: #fff4e0; --accent: #2f3a1f; --accentInk: #fff4e0; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -74,9 +75,7 @@
     </div>
     <script>
       // Brand colours come in as variables; everything else is driven by the timeline.
-      const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
-      const root = document.documentElement;
-      ["brand", "ink", "accent", "accentInk"].forEach((k) => { if (v[k]) root.style.setProperty("--" + k, v[k]); });
+      const v = VidzoTemplate.vars();
       if (!v.oldPrice && v.oldPrice !== undefined) document.querySelector("#old").style.display = "none";
       // Split the hook into words for a kinetic entrance.
       const hookText = document.querySelector("#hook-text");
@@ -117,7 +116,7 @@
       tl.fromTo("#cta", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.2);
       tl.fromTo("#cta", { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 12.8);
       window.__timelines["main"] = tl;
-      tl.seek(0);
+      VidzoTemplate.finish(tl);
     </script>
   </body>
 </html>

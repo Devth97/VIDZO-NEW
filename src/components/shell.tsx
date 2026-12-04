@@ -2,11 +2,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { FolderOpen, Image, Users, Wallet, LifeBuoy, Plus, Menu, X, ShieldCheck, Sparkles, LogOut, FlaskConical } from 'lucide-react';
+import { FolderOpen, Image, Users, Wallet, LifeBuoy, Plus, Menu, X, ShieldCheck, Sparkles, LogOut, FlaskConical, Clapperboard } from 'lucide-react';
 import { useWorkspace } from './workspace-provider';
 import { Loading, Wordmark } from './ui';
 
-const items = [{ href: '/projects', label: 'Projects', Icon: FolderOpen }, { href: '/assets', label: 'Brand assets', Icon: Image }, { href: '/characters', label: 'Characters', Icon: Users }, { href: '/wallet', label: 'Wallet', Icon: Wallet }, { href: '/support', label: 'Support', Icon: LifeBuoy }];
+const items = [{ href: '/ads', label: 'Ad studio', Icon: Clapperboard }, { href: '/projects', label: 'Projects', Icon: FolderOpen }, { href: '/assets', label: 'Brand assets', Icon: Image }, { href: '/characters', label: 'Characters', Icon: Users }, { href: '/wallet', label: 'Wallet', Icon: Wallet }, { href: '/support', label: 'Support', Icon: LifeBuoy }];
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();

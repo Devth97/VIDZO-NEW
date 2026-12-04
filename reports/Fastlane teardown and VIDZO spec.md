@@ -50,3 +50,18 @@ Pricing: $29 / $79 / $199 a month; static = 12 credits, video ≈ 16 credits/s (
 - **M1 (now):** finish three templates; render locally; worker style `template:<id>` taking a variables file.
 - **M2:** app pages for brand kit → formats → script review → quote → render status, using the existing jobs/credits ledger.
 - **M3:** Razorpay packs, pilot outreach, then the go/kill test from `VIDZO domain proven revenue niches.md`.
+
+## 5. Open-source building blocks (checked 2026-12-04)
+
+| Need | Pick | Status in VIDZO |
+|---|---|---|
+| Motion ads from HTML | HyperFrames (already installed) | Used: 3 templates in `services/media-worker/templates` |
+| Brand kit from a URL | OpenBrand (tight-studio/openbrand, MIT) and Dembrandt as references | Own lean parser in `src/lib/brand-kit.ts` (no new dependency); OpenBrand is the upgrade path for logo colour sampling |
+| Shopify catalogue | Shopify's public `/products.json` | Used |
+| Product cut-outs | rembg (MIT, Python) | Next: worker step for transparent product shots |
+| Free voiceover | Kokoro (Apache-2.0) or Chirp 3 HD (GCP credits) | Next |
+| Competitor ads | Meta Ad Library (official API / public search links) | Later. Scrapers that reverse Meta's private GraphQL were skipped for terms-of-service risk |
+| Video editor UI | Remotion skipped (company licence fee); keep HyperFrames | — |
+| Design system | UI/UX Pro Max skill (nextlevelbuilder/ui-ux-pro-max-skill) | Suggested by the user; not installed yet (it adds a Claude skill to this machine) |
+
+No open-source project does the full URL → script → video loop; the commercial ones (Creatify, ImagineArt, Kapwing, Fastlane) are closed.
