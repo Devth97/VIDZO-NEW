@@ -1,20 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, ScanLine, Layers3, Film, Check, FileVideo, Flag } from 'lucide-react';
+import { Pause, Play, ScanLine, Layers3, Film, Flag } from 'lucide-react';
 import { useInView, useReducedMotion } from './use-motion';
 import { PixelDinosaur, FinishFlag } from './pixel-dinosaur';
 
 /** Status reflects what works today: drafting and storyboards are live; video generation opens with live services. */
 const steps = [
-  { Icon: ScanLine, short: 'Reference', title: 'Bring the spark', body: 'Upload an authorized reference. Identify the hook, pacing and shots worth exploring.', status: 'Available now', live: true },
-  { Icon: Layers3, short: 'Direction', title: 'Make it unmistakably yours', body: 'Add your product, brand and brief. Choose characters when needed, then shape each scene.', status: 'Available now', live: true },
-  { Icon: Film, short: 'Review & produce', title: 'Approve, then produce', body: 'Approve every storyboard frame and the credit quote. Then produce the video, scene by scene.', status: 'Video opens with live services', live: false },
+  { Icon: ScanLine, short: 'Brand', title: 'Bring your brand', body: 'Sign in to read your website, or start with a sample. Review the product, colours and copy.', status: 'Website reading requires sign-in', live: true },
+  { Icon: Layers3, short: 'Drafts', title: 'Shape your ad', body: 'Choose a motion template and edit the details. Watch the silent vertical preview as you work.', status: 'Editable previews available', live: true },
+  { Icon: Film, short: 'Render', title: 'Review before rendering', body: 'Check the creative first. HD export and paid rendering will open when the worker is connected.', status: 'HD export coming next', live: false },
 ];
 /** Small drawn slices of the real studio inside each card (after MakeUGC's step mockups). */
 function Mock({ step }: { step: number }) {
-  if (step === 0) return <div className="mini" aria-hidden="true"><div className="mini-file"><FileVideo size={16}/><span><b>reference.mp4</b><small>12 s · MP4 · checked</small></span><Check size={14} className="mini-ok"/></div></div>;
-  if (step === 1) return <div className="mini" aria-hidden="true"><div className="mini-row"><small>Product</small><b>Daily serum, 30 ml</b></div><div className="mini-row"><small>Goal</small><span className="mini-chip">Launch</span></div><div className="mini-row"><small>Direction</small><b>Warmer palette, new cast</b></div></div>;
-  return <div className="mini" aria-hidden="true"><div className="mini-row"><small>3 frames × 5</small><b>15 credits</b></div><div className="mini-row"><small>Video</small><b>Quoted after frames</b></div><span className="mini-approve">Approve quote</span></div>;
+  if (step === 0) return <div className="mini" aria-hidden="true"><div className="mini-row"><small>Start with</small><b>Your website or a sample</b></div></div>;
+  if (step === 1) return <div className="mini" aria-hidden="true"><div className="mini-row"><small>Format</small><b>15 seconds · 9:16</b></div></div>;
+  return <div className="mini" aria-hidden="true"><div className="mini-row"><small>HD export</small><b>Not connected yet</b></div></div>;
 }
 const STEP_MS = 4000, TOTAL = STEP_MS * steps.length;
 const clock = (ms: number) => `00:${String(Math.floor(ms / 1000)).padStart(2, '0')}`;

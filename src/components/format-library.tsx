@@ -45,7 +45,7 @@ function TemplatePreview({ id, name }: { id: TemplateId; name: string }) {
 
 export function FormatLibrary() {
   return <div className="live-format-library">
-    <div className="format-library-note"><span>3 editable motion templates</span><p>Sample previews · Silent playback · HD export is being connected</p></div>
+    <div className="format-library-note"><span>{adTemplates.length} editable motion templates</span><p>Sample previews · Silent playback · HD export is being connected</p></div>
     <div className="live-format-grid">{adTemplates.map((template, i) => <article key={template.id} className="live-format-card">
       <TemplatePreview id={template.id} name={template.name}/>
       <div className="live-format-copy"><span className="format-index">0{i + 1} / MOTION AD</span><h3>{template.name}</h3><p>{descriptions[template.id]}</p>

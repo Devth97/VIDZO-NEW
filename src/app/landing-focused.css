@@ -1,0 +1,61 @@
+/* Short acquisition page: real examples, one primary destination, no sticky story stacks. */
+.public-frame .landing-focused{max-inline-size:1240px;margin-inline:auto;padding-inline:32px}
+.public-frame .landing-focused .editorial-section{padding-block:54px;border-block-start:1px solid var(--border)}
+.public-frame .landing-focused .focused-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:40px;padding:46px 0 50px;min-block-size:0;text-align:start}
+.focused-hero-copy{position:relative;z-index:2;min-inline-size:0}
+.focused-hero-copy .entry-kicker{display:flex;align-items:center;gap:8px;margin:0 0 22px;font-size:.75rem;color:var(--primary)}
+.focused-hero-copy h1{font-size:clamp(2.8rem,4.6vw,4.8rem);line-height:1.06;letter-spacing:-.055em;font-weight:500;margin:0 0 22px}
+.focused-hero-copy h1 em{font-family:Georgia,serif;font-weight:400;color:var(--primary)}
+.focused-hero-copy>p:not(.entry-kicker){max-inline-size:480px;font-size:1rem;line-height:1.75;color:var(--muted);margin:0 0 24px}
+.focused-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
+.focused-hero-actions .editorial-link{margin:0;font-size:.8125rem;min-block-size:44px}
+.focused-reassurance{display:flex;flex-wrap:wrap;gap:18px;margin-block:20px 10px;font-size:.75rem;color:var(--primary)}
+.focused-reassurance span{display:flex;gap:6px;align-items:center}
+.focused-beta-note{display:block;font-size:.6875rem;color:var(--muted)}
+.public-frame .focused-artwork{position:relative;inset:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px;inline-size:100%;max-inline-size:490px;block-size:auto;margin:0;pointer-events:auto;padding:18px 4px}
+.public-frame .focused-artwork .hero-art{position:relative;inset:auto;inline-size:100%;transform:none;margin:0;min-inline-size:0}
+.public-frame .focused-artwork .hero-art-studio{transform:rotate(-5deg) translateY(-12px)}
+.public-frame .focused-artwork .hero-art-lifestyle{transform:rotate(5deg) translateY(18px)}
+.public-frame .focused-artwork img{display:block;inline-size:100%;block-size:auto;aspect-ratio:2/3;object-fit:cover;border:5px solid #fffefa;border-radius:18px;box-shadow:0 16px 35px #302a1d16}
+.public-frame .focused-artwork figcaption{display:block;padding:10px 4px;font-size:.6875rem;color:var(--muted);line-height:1.5}
+.public-frame .focused-artwork figcaption span{display:block;font-size:.5625rem;letter-spacing:.05em;font-family:var(--mono)}
+.public-frame .focused-artwork .hero-art-note{position:static;inset:auto;grid-column:1/-1;inline-size:auto;font-size:.625rem;text-align:center;margin:0;color:var(--muted)}
+.focused-section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-block-end:26px}
+.focused-section-heading h2,.focused-price h2,.focused-faq h2{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.12;letter-spacing:-.04em;margin:0;font-weight:500}
+.focused-section-heading em,.focused-price em{font-family:Georgia,serif;color:var(--primary)}
+.focused-section-heading>p{max-inline-size:380px;font-size:.875rem;line-height:1.7;color:var(--muted);margin:0}
+.landing-focused .live-format-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.landing-focused .live-format-card{padding:9px;gap:14px;border-radius:18px}
+.landing-focused .format-live-stage{padding:32px 10px 22px}
+.landing-focused .format-live-portrait{inline-size:min(100%,170px)}
+.landing-focused .format-live-copy{padding:0 6px 8px;gap:10px}
+.landing-focused .live-format-copy h3{font-size:1.0625rem}
+.landing-focused .live-format-copy>p{font-size:.75rem;line-height:1.6;min-block-size:6.4em}
+.landing-focused .format-beats{display:none}
+.landing-focused .format-index{font-size:.5625rem}
+.landing-focused .format-use{font-size:.75rem;padding:7px 10px}
+.landing-focused .format-library-footnote{margin-block-start:16px;font-size:.6875rem}
+.landing-focused .format-sample-label{font-size:.5rem;inset:auto 6px 6px auto}
+.landing-focused .format-live-badge{font-size:.5rem;inset:8px auto auto 8px}
+.focused-how .timeline-demo-label{display:none}
+.focused-how .step-cards>li{padding:20px;border-radius:16px;min-block-size:0}
+.focused-how .step-cards h3{font-size:1rem;margin-block:12px 8px}
+.focused-how .step-cards p{font-size:.8125rem;line-height:1.6}
+.focused-how .step-cards .mini{padding:10px;margin-block:12px;font-size:.6875rem}
+.focused-how .timeline-bar{padding-block:38px 22px}
+.public-frame .landing-focused .focused-bottom{display:grid;grid-template-columns:1fr 1fr;gap:70px;padding-block:44px}
+.focused-price{border-radius:20px;background:#eef0e6;padding:28px}
+.focused-price>p:not(.eyebrow){color:var(--muted);font-size:.875rem;line-height:1.7;margin-block:16px}
+.focused-price ul{list-style:none;margin:20px 0;padding:0;display:grid;gap:12px;font-size:.75rem}
+.focused-price li{display:flex;gap:8px;align-items:start}.focused-price li svg{flex-shrink:0;color:var(--primary)}
+.focused-price>.editorial-link{display:flex;font-size:.75rem;inline-size:fit-content;margin-block-start:14px}
+.focused-faq h2{font-size:1.5rem;margin-block-end:12px}
+.focused-faq .faq details{padding-block:12px}.focused-faq .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.8125rem;min-block-size:38px}.focused-faq .faq p{font-size:.8125rem;line-height:1.7}
+.public-frame:has(.landing-focused) .public-footer{padding-block:30px;margin-block-start:0}
+@media(max-width:1000px){.public-frame .landing-focused{padding-inline:24px}.public-frame .landing-focused .focused-hero{gap:24px}.landing-focused .live-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-focused .live-format-card{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1fr)}.landing-focused .format-live-portrait{inline-size:140px}.landing-focused .live-format-copy>p{min-block-size:0}.public-frame .landing-focused .focused-bottom{gap:28px}}
+@media(max-width:700px){.public-frame .landing-focused{padding-inline:20px}.public-frame .landing-focused .focused-hero{grid-template-columns:1fr;gap:16px;padding-block:28px 30px}.focused-hero-copy h1{font-size:clamp(2.65rem,10vw,3.5rem)}.focused-hero-copy>p:not(.entry-kicker){font-size:.875rem}.public-frame .focused-artwork{max-inline-size:310px;margin-inline:auto;padding:8px 6px;gap:16px}.public-frame .focused-artwork figcaption{display:none}.public-frame .focused-artwork img{max-block-size:200px;object-fit:cover}.public-frame .focused-artwork .hero-art-note{margin-block-start:8px}.public-frame .landing-focused .editorial-section{padding-block:32px}.focused-section-heading{display:block;margin-block-end:22px}.focused-section-heading>p{margin-block-start:14px;font-size:.8125rem}.landing-focused .live-format-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-block:0 12px}.landing-focused .live-format-card{display:flex;flex:0 0 min(82vw,290px);scroll-snap-align:start}.landing-focused .format-live-portrait{inline-size:155px}.landing-focused .live-format-copy>p{min-block-size:4.8em}.landing-focused .format-library-note{gap:10px}.landing-focused .format-library-note>p{font-size:.6875rem}.landing-focused .format-library-footnote{text-align:start}.public-frame .landing-focused .focused-bottom{grid-template-columns:1fr;gap:30px}.focused-price{padding:24px}.focused-how .step-cards{grid-template-columns:1fr;gap:10px}.focused-how .step-cards>li{padding:16px;display:grid;grid-template-columns:30px 1fr;gap:6px 12px}.focused-how .step-cards>li>svg{display:none}.focused-how .step-cards h3{margin:0;align-self:center}.focused-how .step-cards>li>:is(p,.mini,.status-pill){grid-column:2}.focused-how .step-cards p{margin:0}.focused-how .step-cards .mini{display:none}.focused-how .step-cards .status-pill{justify-self:start}.focused-how .step-cards .step-no{grid-column:1;grid-row:1/4}.focused-how .timeline-clock{font-size:.6875rem}}
+.landing-focused .faq details{animation:none;opacity:1;transform:none}
+.public-frame .landing-focused .grain-glow{opacity:.28}
+.focused-hero-copy .entry-kicker>.status-dot{display:inline-block;inline-size:6px;block-size:6px;min-inline-size:6px;padding:0;border:0;border-radius:50%;background:#657c48}
+.landing-focused .live-format-grid:focus-within{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.landing-focused .live-format-grid:focus-within{scroll-behavior:auto}}

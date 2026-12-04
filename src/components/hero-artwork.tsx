@@ -1,14 +1,8 @@
-/** Original concept art, kept distinct from supplied reference clips and real outputs. */
+/** Original fictional campaign artwork, matching the live Ad studio examples. */
 export function HeroArtwork() {
-  return <aside className="hero-artwork" aria-label="Illustrative campaign concept">
-    <figure className="hero-art hero-art-studio">
-      <img src="/assets/hero/citrus-studio-480.webp" srcSet="/assets/hero/citrus-studio-240.webp 240w, /assets/hero/citrus-studio-480.webp 480w" sizes="(min-width: 1200px) 180px, 80px" width={480} height={720} alt="AI concept: a citrus drink bottle with sunlit water droplets" fetchPriority="high"/>
-      <figcaption><span>01 / THE PRODUCT</span>A little more unexpected.</figcaption>
-    </figure>
-    <figure className="hero-art hero-art-lifestyle">
-      <img src="/assets/hero/citrus-tabletop-480.webp" srcSet="/assets/hero/citrus-tabletop-240.webp 240w, /assets/hero/citrus-tabletop-480.webp 480w" sizes="(min-width: 1200px) 180px, 80px" width={480} height={720} alt="AI concept: a citrus drink on a sunlit cafe table, viewed from above at an angle"/>
-      <figcaption><span>02 / THE MOMENT</span>A story of its own.</figcaption>
-    </figure>
-    <p className="hero-art-note">One product.<br/><strong>More possibilities.</strong><small>AI concept artwork<br/>Not a VIDZO video result</small></p>
+  return <aside className="hero-artwork focused-artwork" aria-label="AI-generated sample product campaigns">
+    <figure className="hero-art hero-art-studio"><img src="/ad-templates/product-reveal/assets/showcase-product-reveal-v2.webp" width={900} height={1350} alt="AI concept: cobalt glass skincare on travertine with sunlit water reflections" fetchPriority="high"/><figcaption><span>FORM / THE REVEAL</span>Give the details a moment.</figcaption></figure>
+    <figure className="hero-art hero-art-lifestyle"><img src="/ad-templates/offer-drop/assets/showcase-offer-drop-v2.webp" width={900} height={1350} alt="AI concept: burgundy headphones on a red lacquer plinth"/><figcaption><span>LOOP / THE LAUNCH</span>A different kind of opening.</figcaption></figure>
+    <p className="hero-art-note">AI concept artwork · Fictional brands</p>
   </aside>;
 }

@@ -22,6 +22,7 @@ import './public-polish.css';
 import './creative-motion.css';
 import './hero-campaign.css';
 import './format-library.css';
+import './landing-focused.css';
 import './luxe.css';
 import { DesignSystem } from '@/components/design-system';
 
