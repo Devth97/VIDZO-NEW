@@ -100,7 +100,15 @@ How a render flows:
 
 **Not yet verified:**
 - The quote, approve and download UI was not clicked through in a browser. Port 3000 was another session's demo server, and Next allows only one dev server per folder.
-- The worker image was not rebuilt or deployed.
+- **Worker deployed 2026-12-04:** revision `vidzo-media-worker-00002-jgq`.
+  - Location: Cloud Run, project `vidzo-515805`, `us-central1`.
+  - URL: `https://vidzo-media-worker-344943560089.us-central1.run.app`
+  - Settings: 2 CPU, 4 GiB, concurrency 1, max 2 instances, min 0. The token comes from Secret Manager `media-worker-token`.
+  - Checked: a `POST /render` template ad, creator-hook with an inline product photo, returned a valid 15 s 1080×1920 H.264/AAC MP4 in 139 s including cold start. A request without the token gets 401.
+- **Still to do before live renders:**
+  1. Apply the `ad_renders` migration to Supabase.
+  2. Give the app `MEDIA_WORKER_URL`, `MEDIA_WORKER_TOKEN` (from Secret Manager, never pasted in chat) and `MEDIA_WORKER_MODE=sync`.
+  3. Set `motionAd` in `VIDZO_PRICING_JSON`.
 
 ## Machine notes
 
