@@ -1,0 +1,183 @@
+/*
+ * VIDZO "luxe glass" theme: an elite, Apple-style look. Porcelain canvas with soft champagne/blush/sage light,
+ * frosted-glass surfaces (backdrop blur + saturation, hairline edge, top specular highlight), near-black pill
+ * actions, champagne-gold accents and the platform's own system type (SF Pro on Apple, Segoe UI Variable on Windows).
+ * Imported last, so it overrides earlier layers; remove its import in layout.tsx to fall back to the previous look.
+ * Technique: CSS-only glass (cross-browser). See the research notes in handoff/CLAUDE_HANDOFF_20261204.md.
+ */
+:root {
+  --canvas: #f4f1ec;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-solid: #fbfaf7;
+  --surface-soft: rgba(255, 255, 255, 0.42);
+  --border: rgba(24, 20, 14, 0.09);
+  --editorial-line: rgba(24, 20, 14, 0.09);
+  --ink: #121110;
+  --muted: #6f6a61;
+  --primary: #121110;
+  --primary-hover: #2a2723;
+  --accent: #b8955a;
+  --gold: #b8955a;
+  --gold-soft: #efe3cc;
+  --lime: #121110;
+  --editorial-olive: #121110;
+  --radius: 22px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-strong: rgba(255, 255, 255, 0.74);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(24, 20, 14, 0.04), 0 24px 60px -28px rgba(40, 30, 14, 0.28);
+  --raise: none;
+  --raise-hover: none;
+  --paper-shadow: none;
+}
+
+/* Soft light behind the glass: three slow-moving washes on a porcelain base. */
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, rgba(233, 214, 178, 0.75), transparent 70%),
+    radial-gradient(34vmax 28vmax at 88% 18%, rgba(234, 214, 206, 0.7), transparent 70%),
+    radial-gradient(40vmax 32vmax at 70% 92%, rgba(214, 224, 204, 0.65), transparent 70%),
+    var(--canvas);
+  animation: luxe-drift 40s ease-in-out infinite alternate;
+}
+@keyframes luxe-drift { to { transform: translate3d(-3vmax, 2vmax, 0) scale(1.05); } }
+
+/* Type: large, tight, quiet. */
+h1, h2, h3 { font-family: var(--heading); color: var(--ink); }
+h1 { font-size: clamp(2.1rem, 3.6vw, 3.25rem); line-height: 1.06; letter-spacing: -0.035em; font-weight: 650; }
+h2 { letter-spacing: -0.025em; font-weight: 620; }
+h3 { letter-spacing: -0.015em; font-weight: 600; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.6875rem; font-weight: 600; color: var(--gold); }
+.serif-dot { color: var(--gold); }
+em { color: var(--ink); }
+::selection { background: var(--gold-soft); }
+
+/* Glass surfaces. */
+.panel, .empty-state, .credit-box, .glass, .glass-card, .studio-bottom {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+.panel { padding: 28px; }
+.glass-card { padding: 18px; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; }
+.glass-card:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 4px rgba(24, 20, 14, 0.05), 0 34px 70px -30px rgba(40, 30, 14, 0.35); }
+.glass-card.is-selected { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1.5px var(--ink), 0 24px 60px -28px rgba(40, 30, 14, 0.3); }
+.studio-bottom { padding: 16px 20px; margin-top: 32px; border-top: 1px solid var(--glass-edge); }
+/* On tablets and up the total and the render action float like a purchase bar; on phones they stay in flow. */
+@media (min-width: 768px) { .studio-bottom { position: sticky; bottom: 16px; z-index: 5; } }
+
+/* App chrome: a frosted sidebar and header over the light. */
+.sidebar {
+  background: rgba(255, 255, 255, 0.46);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset -1px 0 0 rgba(24, 20, 14, 0.05);
+}
+.sidebar nav a { border-radius: 12px; color: #4d4943; transition: background 0.2s ease, color 0.2s ease; }
+.sidebar nav a:hover { background: rgba(255, 255, 255, 0.6); color: var(--ink); }
+.sidebar nav a[aria-current=page] { background: rgba(255, 255, 255, 0.85); color: var(--ink); font-weight: 600; box-shadow: inset 0 1px 0 #fff, 0 6px 18px -10px rgba(40, 30, 14, 0.35); }
+.workspace-avatar, .user-avatar { background: linear-gradient(145deg, #1d1b19, #3a352e); color: #f6efe1; border: 0; border-radius: 10px; }
+.beta-badge { border-radius: 999px; border-color: rgba(184, 149, 90, 0.45); color: #8a6a35; background: rgba(239, 227, 204, 0.6); }
+.app-topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(244, 241, 236, 0.6);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(24, 20, 14, 0.06);
+}
+.demo-banner { background: rgba(239, 227, 204, 0.55); border-bottom: 1px solid rgba(184, 149, 90, 0.22); color: #6b5430; }
+
+/* Actions: near-black pills (primary), glass pills (secondary). No offset shadows. */
+.button { border-radius: 999px; border: 1px solid transparent; font-weight: 600; letter-spacing: -0.005em; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
+.button.primary, .sidebar .button.primary {
+  background: linear-gradient(180deg, #2a2723 0%, #121110 100%);
+  color: #fbf7ee;
+  border-color: #121110;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 22px -10px rgba(18, 17, 16, 0.55);
+}
+.button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #34302b 0%, #1a1816 100%); transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 30px -12px rgba(18, 17, 16, 0.6); }
+.button.secondary, .sidebar .button.secondary {
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  color: var(--ink);
+  border-color: rgba(24, 20, 14, 0.1);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 14px -8px rgba(40, 30, 14, 0.3);
+}
+.button.secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.92); border-color: rgba(24, 20, 14, 0.16); transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 10px 24px -12px rgba(40, 30, 14, 0.35); }
+.button.danger { box-shadow: none; }
+.button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.text-button:hover { text-decoration: none; color: var(--gold); }
+.icon-button { border-radius: 999px; }
+.icon-button:hover { background: rgba(255, 255, 255, 0.7); }
+.new-project-button { width: 100%; }
+
+/* Fields: soft glass wells with a gold focus. In the base layer, so Tailwind utilities on a field still win. */
+@layer vidzo-base {
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(24, 20, 14, 0.1);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(24, 20, 14, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):focus, select:focus, textarea:focus { background: #fff; border-color: rgba(184, 149, 90, 0.7); box-shadow: 0 0 0 4px rgba(184, 149, 90, 0.18); outline: none; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+input[type=color] { border-radius: 12px; border: 1px solid rgba(24, 20, 14, 0.1); background: rgba(255, 255, 255, 0.72); }
+input[type=range] { accent-color: var(--ink); }
+
+}
+
+/* Small labels and chips. */
+.badge, .pill, .privacy-tag { border-radius: 999px; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(24, 20, 14, 0.08); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.badge, .pill { padding: 5px 10px; }
+
+/* Ad studio: framed previews read like product shots. */
+.luxe-frame { border-radius: 26px; box-shadow: 0 0 0 1px rgba(24, 20, 14, 0.08), 0 30px 60px -24px rgba(40, 30, 14, 0.45), 0 12px 24px -12px rgba(40, 30, 14, 0.25); }
+.luxe-chip { background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); border: 1px solid rgba(255, 255, 255, 0.8); color: var(--ink); }
+.luxe-note { background: rgba(239, 227, 204, 0.5); border: 1px solid rgba(184, 149, 90, 0.28); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 16px; }
+.luxe-skeleton { background: linear-gradient(110deg, rgba(255,255,255,0.45) 30%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.45) 70%); background-size: 200% 100%; animation: luxe-shimmer 1.6s linear infinite; }
+@keyframes luxe-shimmer { to { background-position: -200% 0; } }
+
+/* Respect people who turn transparency or motion down, and browsers without backdrop-filter. */
+@media (prefers-reduced-transparency: reduce) {
+  .panel, .empty-state, .credit-box, .glass, .glass-card, .studio-bottom, .sidebar, .app-topbar, .button.secondary, .badge, .pill, .privacy-tag, .luxe-chip, .luxe-note { background: var(--surface-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel, .empty-state, .credit-box, .glass, .glass-card, .studio-bottom, .sidebar, .app-topbar, .luxe-chip, .luxe-note { background: var(--surface-solid); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, .luxe-skeleton { animation: none; }
+  .glass-card, .button { transition: none; }
+}
+
+/* Public pages: header CTA, composer submit and the hero highlight follow the same ink and champagne. */
+.public-frame .public-header nav .button.primary, .public-frame .button.primary, .idea-submit, .public-frame .idea-submit {
+  background: linear-gradient(180deg, #2a2723 0%, #121110 100%); color: #fbf7ee; border: 1px solid #121110; border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 22px -10px rgba(18, 17, 16, 0.55);
+}
+.public-frame .public-header nav .button.primary:hover, .public-frame .button.primary:hover:not(:disabled), .idea-submit:hover:not(:disabled), .public-frame .idea-submit:hover:not(:disabled) {
+  background: linear-gradient(180deg, #34302b 0%, #1a1816 100%); color: #fbf7ee; border-color: #1a1816; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 30px -12px rgba(18, 17, 16, 0.6);
+}
+.entry-heading h1 em, .public-frame .entry-heading h1 em { color: #8a6a35; background: linear-gradient(transparent 72%, rgba(233, 214, 178, 0.8) 72%); }
+

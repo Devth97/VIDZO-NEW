@@ -9,3 +9,15 @@
   --radius-element:8px;--radius-container:12px;--radius-inner:6px;
   --shadow-med:0 12px 32px #282b2514;--shadow-high:0 24px 60px #282b2524;
 }
+
+/* Luxe glass (see luxe.css): Astryx controls follow the same ink, champagne and porcelain values. */
+[data-astryx-theme]{
+  --color-accent:#121110;--color-accent-muted:#efe3cc;--color-text-accent:#121110;--color-icon-accent:#121110;
+  --color-background-body:#f4f1ec;--color-background-surface:rgba(255,255,255,.62);--color-background-card:rgba(255,255,255,.62);--color-background-popover:#fbfaf7;--color-background-muted:rgba(255,255,255,.42);--color-background-inverted:#121110;
+  --color-text-primary:#121110;--color-text-secondary:#6f6a61;--color-icon-primary:#121110;--color-icon-secondary:#6f6a61;
+  --color-border:rgba(24,20,14,.1);--color-border-emphasized:rgba(24,20,14,.22);
+  --font-family-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+  --font-family-heading:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;
+  --radius-element:999px;--radius-container:22px;--radius-inner:14px;
+  --shadow-med:0 18px 44px -22px rgba(40,30,14,.3);--shadow-high:0 30px 70px -28px rgba(40,30,14,.38);
+}

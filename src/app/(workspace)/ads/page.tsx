@@ -62,14 +62,14 @@ function Preview({ id, vars, label, large = false }: { id: TemplateId; vars: AdV
   useEffect(() => { send({ vidzo: live ? 'play' : 'pause' }); }, [live, send]);
 
   return <figure className="m-0">
-    <div ref={box} className={'relative mx-auto aspect-[9/16] w-full overflow-hidden rounded-[22px] bg-[#1d1b17] shadow-[0_18px_40px_#2a26181f] ' + (large ? 'max-w-[380px]' : 'max-w-[270px]')}>
+    <div ref={box} className={'luxe-frame relative mx-auto aspect-[9/16] w-full overflow-hidden rounded-[26px] bg-[#1d1b17] ' + (large ? 'max-w-[380px]' : 'max-w-[270px]')}>
       <iframe ref={frame} key={src} src={src} title={label} sandbox="allow-scripts allow-same-origin" loading="lazy" tabIndex={-1} aria-hidden="true"
         onLoad={() => { if (live) send({ vidzo: 'play' }); }}
         className="pointer-events-none absolute left-0 top-0 origin-top-left border-0" style={{ width: 1080, height: 1920, transform: `scale(${scale})` }} />
-      <span className="absolute left-3 top-3 rounded-full bg-[#fffdf7e6] px-2.5 py-1 text-[11px] font-semibold text-[#1d1b17]">{AD_SECONDS} s · 9:16</span>
+      <span className="luxe-chip absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold">{AD_SECONDS} s · 9:16</span>
     </div>
     <figcaption className={'mx-auto mt-3 flex items-center gap-3 ' + (large ? 'max-w-[380px]' : 'max-w-[270px]')}>
-      <button type="button" className="icon-button !min-h-9 !min-w-9 rounded-full border border-[var(--border)] bg-white" aria-label={(playing ? 'Pause ' : 'Play ') + label}
+      <button type="button" className="button secondary !min-h-9 !min-w-9 !p-0" aria-label={(playing ? 'Pause ' : 'Play ') + label}
         aria-pressed={playing} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={15}/> : <Play size={15}/>}</button>
       <input type="range" min={0} max={AD_SECONDS} step={0.1} value={Math.min(time, AD_SECONDS)} aria-label={'Scrub ' + label}
         aria-valuetext={`${time.toFixed(1)} of ${AD_SECONDS} seconds`} className="h-1 flex-1 accent-[var(--primary)]"
@@ -162,16 +162,16 @@ export default function AdStudioPage() {
       <div className="w-full"><ErrorMessage message={error}/></div>
     </form>
 
-    {isSample && !busy && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dcdac3] bg-[#f7f5e8] px-4 py-3 text-sm" role="note">
+    {isSample && !busy && <div className="luxe-note mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm" role="note">
       <span className="flex items-center gap-2"><Sparkles size={16}/><strong>Sample brand</strong><span className="text-[var(--muted)]">Paste your site above to make these ads yours.</span></span>
       <button type="button" className="text-button !min-h-9" onClick={() => urlField.current?.focus()} disabled={demo}>Use my website</button>
     </div>}
 
     {busy ? <section aria-busy="true" aria-live="polite" className="grid gap-5 md:grid-cols-3">
       <p className="sr-only">Reading your site…</p>
-      {adTemplates.map(t => <div key={t.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="mx-auto aspect-[9/16] w-full max-w-[270px] rounded-[22px] bg-[#e9e5d8] motion-safe:animate-pulse"/>
-        <div className="mt-4 h-4 w-1/2 rounded bg-[#e9e5d8] motion-safe:animate-pulse"/><div className="mt-2 h-3 w-3/4 rounded bg-[#efece2]"/>
+      {adTemplates.map(t => <div key={t.id} className="glass-card">
+        <div className="luxe-skeleton mx-auto aspect-[9/16] w-full max-w-[270px] rounded-[26px]"/>
+        <div className="luxe-skeleton mt-4 h-4 w-1/2 rounded-full"/><div className="luxe-skeleton mt-2 h-3 w-3/4 rounded-full"/>
       </div>)}
     </section> : <>
       <section className="panel mb-6" aria-labelledby="kit-title">
@@ -197,7 +197,7 @@ export default function AdStudioPage() {
       <div className="grid gap-5 md:grid-cols-3">{adTemplates.map(t => {
         const on = picked.includes(t.id), open = editing === t.id;
         const select = <button type="button" className={'button !min-h-9 !px-3 !py-1 text-xs ' + (on ? 'primary' : 'secondary')} aria-pressed={on} onClick={() => setPicked(on ? picked.filter(x => x !== t.id) : [...picked, t.id])}>{on ? <><Check size={14}/>Selected</> : 'Select'}</button>;
-        return <article key={t.id} className={'rounded-2xl border bg-[var(--surface)] p-4 ' + (on ? 'border-[var(--primary)] ' : 'border-[var(--border)] ') + (open ? 'md:col-span-3' : '')}>
+        return <article key={t.id} className={'glass-card ' + (on ? 'is-selected ' : '') + (open ? 'md:col-span-3' : '')}>
           {open
             // Focused editing: the ad gets the full row, a big preview on the left and its fields on the right.
             ? <div className="grid gap-6 md:grid-cols-[minmax(0,380px)_1fr]">

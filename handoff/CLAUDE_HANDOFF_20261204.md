@@ -36,6 +36,18 @@ All seven items below are in (Claude):
 - **Font:** Archivo Black (SIL OFL 1.1) is bundled in `templates/_shared` with `@font-face`. `scripts/sync-ad-templates.mjs` now copies `_shared/*` into every template's `assets/` before syncing to `public/`. The licence is in `licenses/archivo-black-OFL.txt`.
 - **Checks:** typecheck clean, 106 tests pass. Browser-checked in demo mode: still frames on load, play advances only the pressed card, and the editor expands full-width.
 
+## Done 2026-12-04 (later): luxe glass theme
+
+The user asked for an elite, luxury, Apple-style look with glassmorphism.
+- **Theme:** `src/app/luxe.css`, imported last in `layout.tsx`, so removing the import brings back the earlier look.
+- **Look:** porcelain canvas with slow champagne, blush and sage light; frosted-glass panels, sidebar, header and cards (CSS `backdrop-filter`, hairline edge, top highlight); near-black pill primaries; glass pill secondaries; gold eyebrow and focus ring; system SF Pro or Segoe UI Variable type.
+- **Astryx:** its tokens are remapped at the end of `astryx-theme.css`.
+- **Fallbacks:** solid surfaces under `prefers-reduced-transparency` and in browsers without `backdrop-filter`; no drifting light or shimmer under reduced motion.
+- **Fields:** the field rules sit in the `vidzo-base` layer, so Tailwind utilities on a field (like `border-0`) still win.
+- **Ad studio:** glass cards with an ink selection ring, product-shot preview frames, glass badge chips, a champagne sample note, shimmer skeletons, and a sticky purchase bar on tablets and up.
+- **Not added:** refraction (an SVG displacement filter). It works in Chromium only, so it was left out. `rdev/liquid-glass-react` (MIT) is the candidate if we add it for one hero element.
+- **Checks:** typecheck clean, 106 tests pass. Screenshots taken of `/ads` (desktop, phone, editor), `/` and `/projects`.
+
 ## Was in progress: polish the Ad studio (user asked for this)
 
 Rules pulled from UI/UX Pro Max, to apply:
