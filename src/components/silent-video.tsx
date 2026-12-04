@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 /** Shared silent loop: load and play visible references, release work offscreen. */
-export function SilentVideo({ id, suspended = false, label }: { id: string; suspended?: boolean; label?: string }) {
+export function SilentVideo({ id, src, poster, suspended = false, label }: { id: string; src?: string; poster?: string; suspended?: boolean; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -16,7 +16,7 @@ export function SilentVideo({ id, suspended = false, label }: { id: string; susp
     const sync = () => {
       if (!shouldPlay()) { video.pause(); return; }
       video.muted = true;
-      if (!video.getAttribute('src')) video.src = `/media/references/${id}.mp4`;
+      if (!video.getAttribute('src')) video.src = src ?? `/media/references/${id}.mp4`;
       void video.play().then(() => { if (!shouldPlay()) video.pause(); }).catch(() => {
         // Preserve the poster when a browser blocks autoplay.
       });
@@ -32,6 +32,6 @@ export function SilentVideo({ id, suspended = false, label }: { id: string; susp
       document.removeEventListener('visibilitychange', sync);
       video.pause();
     };
-  }, [id, suspended]);
-  return <video ref={ref} width={360} height={640} poster={`/media/references/${id}.jpg`} autoPlay muted loop playsInline preload="none" disablePictureInPicture aria-label={label} aria-hidden={label ? undefined : true} />;
+  }, [id, src, suspended]);
+  return <video ref={ref} width={360} height={640} poster={poster ?? `/media/references/${id}.jpg`} autoPlay muted loop playsInline preload="none" disablePictureInPicture aria-label={label} aria-hidden={label ? undefined : true} />;
 }
