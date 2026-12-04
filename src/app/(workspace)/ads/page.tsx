@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Globe, Sparkles, Wand2, Check, PencilLine, ShieldCheck, Clapperboard, ImageOff, Play, Pause, X } from 'lucide-react';
 import { useWorkspace } from '@/components/workspace-provider';
 import { ErrorMessage } from '@/components/ui';
+import { showcaseDraft, showcaseKit } from '@/lib/ad-showcase';
 import { adTemplates, draftAd, inkFor, isHex, MOTION_AD_CREDITS, POSTER_AT, previewUrl, sampleKit, type AdVariables, type BrandKit, type TemplateId } from '@/lib/brand-kit';
 
 type Drafts = Record<TemplateId, AdVariables>;
@@ -105,7 +106,12 @@ export default function AdStudioPage() {
   useEffect(() => {
     const selected = new URLSearchParams(window.location.search).get('template');
     const template = adTemplates.find(t => t.id === selected);
-    if (template) { setPicked([template.id]); setEditing(template.id); }
+    if (template) {
+      const campaign = showcaseKit(template.id);
+      setKit(campaign); setIsSample(true); setProductIx(0);
+      setDrafts({ ...draftsFor(campaign, 0), [template.id]: showcaseDraft(template.id) });
+      setPicked([template.id]); setEditing(template.id);
+    }
   }, []);
 
   const load = (k: BrandKit, sample: boolean) => { setKit(k); setIsSample(sample); setProductIx(0); setDrafts(draftsFor(k, 0)); setEditing(null); };

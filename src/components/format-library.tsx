@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { adTemplates, draftAd, previewUrl, sampleKit, type TemplateId } from '@/lib/brand-kit';
+import { adTemplates, previewUrl, type TemplateId } from '@/lib/brand-kit';
+import { showcaseDraft } from '@/lib/ad-showcase';
 
 const beats: Record<TemplateId, string[]> = {
   'product-reveal': ['Lead with a hook', 'Show the product & benefits', 'Close with price & CTA'],
@@ -19,8 +20,7 @@ const descriptions: Record<TemplateId, string> = {
 function TemplatePreview({ id, name }: { id: TemplateId; name: string }) {
   const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0.2);
-  const kit = sampleKit();
-  const src = previewUrl(id, draftAd(id, kit, kit.products[0]), { paused: true });
+  const src = previewUrl(id, showcaseDraft(id), { paused: true });
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -35,10 +35,10 @@ function TemplatePreview({ id, name }: { id: TemplateId; name: string }) {
     iframe?.addEventListener('load', sync);
     return () => { resize.disconnect(); observer.disconnect(); motion.removeEventListener('change', sync); iframe?.removeEventListener('load', sync); };
   }, []);
-  return <div className="format-live-stage"><div ref={box} className="format-live-portrait">
+  return <div className={`format-live-stage campaign-${id}`}><div ref={box} className="format-live-portrait">
     <iframe ref={frame} src={src} title={`${name} sample animation`} loading="lazy" tabIndex={-1} aria-hidden="true" sandbox="allow-scripts allow-same-origin"
       style={{ width: 1080, height: 1920, transform: `scale(${scale})` }}/>
-  </div><span className="format-live-badge">15 seconds · 9:16</span><span className="format-sample-label">Sample brand</span></div>;
+  </div><span className="format-live-badge">15 seconds · 9:16</span><span className="format-sample-label">AI concept · Sample brand</span></div>;
 }
 
 export function FormatLibrary() {
@@ -51,6 +51,6 @@ export function FormatLibrary() {
         <Link className="format-use" href={`/ads?template=${template.id}`} aria-label={`Customize ${template.name}`}>Customize this ad<ArrowRight size={14}/></Link>
       </div>
     </article>)}</div>
-    <p className="format-library-footnote">Make it yours in Ad studio: read your website’s brand details, review the product and edit every line. These are template demonstrations, not customer results.</p>
+    <p className="format-library-footnote">Original AI-generated campaign concepts, animated with our editable templates. Make them yours with your own product, brand details and copy. These are demonstrations, not customer results.</p>
   </div>;
 }
