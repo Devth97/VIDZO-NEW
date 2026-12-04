@@ -5,7 +5,7 @@ import { useWorkspace } from '@/components/workspace-provider';
 import { ErrorMessage } from '@/components/ui';
 import { AdRender } from '@/components/ad-render';
 import { showcaseDraft, showcaseKit } from '@/lib/ad-showcase';
-import { adTemplates, draftAd, inkFor, isHex, POSTER_AT, SAMPLE_PRODUCT, previewUrl, sampleKit, type AdVariables, type BrandKit, type TemplateId } from '@/lib/brand-kit';
+import { adTemplates, draftAd, inkFor, isHex, posterAt, SAMPLE_PRODUCT, previewUrl, sampleKit, type AdVariables, type BrandKit, type TemplateId } from '@/lib/brand-kit';
 
 type Drafts = Record<TemplateId, AdVariables>;
 const draftsFor = (kit: BrandKit, i: number): Drafts => {
@@ -37,7 +37,7 @@ function useReducedMotion() {
 function Preview({ id, vars, label, large = false }: { id: TemplateId; vars: AdVariables; label: string; large?: boolean }) {
   const box = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0.25), [visible, setVisible] = useState(false);
-  const [playing, setPlaying] = useState(false), [time, setTime] = useState(POSTER_AT);
+  const [playing, setPlaying] = useState(false), [time, setTime] = useState(() => posterAt(id));
   const reduce = useReducedMotion();
   // Copy edits reload the preview on the product frame; the template then reports its time back.
   const src = useSettled(previewUrl(id, vars, { paused: true }));

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brandName","type":"string","label":"Brand name","default":"Sundrop","maxLength":30},
+  {"id":"productName","type":"string","label":"Product name","default":"Blood Orange Fizz","maxLength":40},
+  {"id":"expectation","type":"string","label":"Expectation line","default":"Just one for the week","maxLength":34},
+  {"id":"reality","type":"string","label":"Reality line","default":"Okay, maybe a whole crate","maxLength":34},
+  {"id":"benefit1","type":"string","label":"Benefit 1","default":"Zero added sugar","maxLength":28},
+  {"id":"benefit2","type":"string","label":"Benefit 2","default":"Under 40 calories","maxLength":28},
+  {"id":"price","type":"string","label":"Price","default":"&#8377;79","maxLength":12},
+  {"id":"cta","type":"string","label":"Call to action","default":"Try it at sundrop.in","maxLength":28},
+  {"id":"brand","type":"color","label":"Brand colour","default":"#c2410c"},
+  {"id":"ink","type":"color","label":"Text on brand","default":"#fff4e0"},
+  {"id":"accent","type":"color","label":"Accent colour","default":"#2f3a1f"},
+  {"id":"accentInk","type":"color","label":"Text on accent","default":"#fff4e0"},
+  {"id":"product","type":"string","label":"Product photo","default":"assets/product.webp"},
+  {"id":"logo","type":"string","label":"Logo","default":"assets/logo.svg"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/preview.js"></script>
+    <style>
+      /* Bundled so the browser preview and the render use the same face (SIL OFL 1.1, assets/OFL-ArchivoBlack.txt). */
+      @font-face { font-family: "Archivo Black"; src: url("assets/ArchivoBlack-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+      /* The expectation-versus-reality meme: one product, then a screen full of it, then the reasons and the price. */
+      :root { --brand: #c2410c; --ink: #fff4e0; --accent: #2f3a1f; --accentInk: #fff4e0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f4efe6; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; color: #15130f; }
+      #calm { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 55% at 50% 45%, #ffffff 0%, #efe8dc 70%, #e4dccd 100%); }
+      #loud { position: absolute; inset: 0; background: var(--brand); opacity: 0; }
+      #rays { position: absolute; left: -460px; top: -40px; width: 2000px; height: 2000px; opacity: 0; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.12) 0deg 9deg, rgba(255,255,255,0) 9deg 18deg); }
+      #flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+      .label { position: absolute; left: 110px; top: 230px; display: flex; align-items: center; gap: 22px; font-family: "Archivo Black", sans-serif; font-size: 96px; letter-spacing: -0.02em; }
+      .label, .cap { z-index: 5; }
+      .label i { display: inline-block; width: 30px; height: 30px; border-radius: 50%; }
+      #lab1 i { background: #15130f; }
+      #lab2 { color: var(--ink); }
+      #lab2 i { background: var(--ink); }
+      .cap { position: absolute; left: 110px; right: 290px; top: 1460px; display: flex; justify-content: center; }
+      .cap span { padding: 18px 30px; border-radius: 18px; background: #ffffff; color: #15130f; font-weight: 800; font-size: 46px; line-height: 1.15; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.18); }
+      .card { position: absolute; width: 300px; height: 380px; border-radius: 30px; background: #ffffff; padding: 12px; box-shadow: 0 26px 60px rgba(0,0,0,0.28); }
+      .card div { width: 100%; height: 100%; border-radius: 20px; overflow: hidden; background: #f3efe6; }
+      .card img { width: 100%; height: 100%; object-fit: cover; }
+      #one { left: 320px; top: 720px; width: 440px; height: 560px; }
+      #pile { position: absolute; inset: 0; }
+      #hero { left: 230px; top: 420px; width: 620px; height: 790px; border-radius: 44px; padding: 18px; }
+      #hero div { border-radius: 30px; }
+      #pname { position: absolute; left: 110px; right: 290px; top: 1250px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 64px; line-height: 1.05; color: var(--ink); }
+      #pills { position: absolute; left: 110px; right: 290px; top: 1390px; }
+      .pill { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding: 20px 28px; border-radius: 999px; background: #ffffff; color: #15130f; font-weight: 800; font-size: 38px; box-shadow: 0 18px 40px rgba(0,0,0,0.2); }
+      .tick { flex: 0 0 auto; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--brand); color: var(--ink); font-size: 30px; font-weight: 900; }
+      #endlogo { position: absolute; left: 110px; right: 290px; top: 380px; display: flex; justify-content: center; }
+      #endlogo img { height: 110px; width: auto; }
+      #price { position: absolute; left: 110px; right: 290px; top: 600px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 190px; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+      #cta { position: absolute; left: 110px; right: 290px; top: 900px; height: 150px; border-radius: 999px; background: #ffffff; color: #15130f; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 46px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <div id="calm"></div>
+      <div id="loud"></div>
+      <div id="rays"></div>
+
+      <div id="lab1" class="label clip" data-start="0" data-duration="4.1" data-track-index="5"><i></i>Expectation</div>
+      <div id="one" class="card clip" data-start="0" data-duration="4.1" data-track-index="1"><div><img data-var-src="product" src="assets/product.webp" alt="" /></div></div>
+      <div id="cap1" class="cap clip" data-start="0.5" data-duration="3.6" data-track-index="4"><span data-var-text="expectation">Just one for the week</span></div>
+
+      <div id="lab2" class="label clip" data-start="4.1" data-duration="4.3" data-track-index="5"><i></i>Reality</div>
+      <div id="pile" class="clip" data-start="4.1" data-duration="4.6" data-track-index="1"></div>
+      <div id="cap2" class="cap clip" data-start="4.6" data-duration="3.8" data-track-index="4"><span data-var-text="reality">Okay, maybe a whole crate</span></div>
+
+      <div id="hero" class="card clip" data-start="8.4" data-duration="3.2" data-track-index="2"><div><img id="hero-img" data-var-src="product" src="assets/product.webp" alt="" /></div></div>
+      <div id="pname" class="clip" data-start="8.8" data-duration="2.8" data-track-index="3"><span data-var-text="productName">Blood Orange Fizz</span></div>
+      <div id="pills" class="clip" data-start="9.4" data-duration="2.2" data-track-index="4">
+        <div id="p1" class="pill"><span class="tick">&#10003;</span><span data-var-text="benefit1">Zero added sugar</span></div>
+        <div id="p2" class="pill"><span class="tick">&#10003;</span><span data-var-text="benefit2">Under 40 calories</span></div>
+      </div>
+
+      <div id="endlogo" class="clip" data-start="11.6" data-duration="3.4" data-track-index="5"><img id="logo-img" data-var-src="logo" src="assets/logo.svg" alt="" /></div>
+      <div id="price" class="clip" data-start="11.8" data-duration="3.2" data-track-index="4" data-var-text="price">&#8377;79</div>
+      <div id="cta" class="clip" data-start="12.2" data-duration="2.8" data-track-index="3"><span data-var-text="cta">Try it at sundrop.in</span></div>
+      <div id="flash"></div>
+    </div>
+    <script>
+      const v = VidzoTemplate.vars();
+      const src = typeof v.product === "string" && /^(https:\/\/|assets\/|data:image\/(png|jpeg|webp);base64,)/.test(v.product) ? v.product : "assets/product.webp";
+      // Fourteen copies of the product, at fixed (seeded) spots so every render is identical.
+      const spots = [[40,560,-8],[380,520,5],[720,560,-4],[-60,860,6],[270,900,-6],[600,880,7],[880,900,-9],[60,1200,4],[400,1240,-3],[740,1210,8],[-80,1520,-5],[240,1560,6],[560,1540,-7],[860,1520,3]];
+      document.querySelector("#pile").innerHTML = spots.map((s, i) => '<div class="card copy" id="c' + i + '" style="left:' + s[0] + 'px;top:' + s[1] + 'px"><div><img alt="" /></div></div>').join("");
+      document.querySelectorAll("#pile img").forEach(img => img.setAttribute("src", src));
+
+      const tl = gsap.timeline({ paused: true });
+      // 0-4.1 s: expectation. One product, calm.
+      tl.fromTo("#lab1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.fromTo("#one", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.1);
+      tl.fromTo("#one", { y: 0, rotation: -2 }, { y: -24, rotation: 2, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 2, immediateRender: false }, 0.6);
+      tl.fromTo("#cap1 span", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, 0.5);
+      // 4.1 s: hard cut to reality. A flash, brand colour, the product everywhere.
+      tl.fromTo("#flash", { opacity: 0.9 }, { opacity: 0, duration: 0.35, immediateRender: false }, 4.1);
+      tl.set("#loud", { opacity: 1 }, 4.1);
+      tl.set("#rays", { opacity: 1 }, 4.1);
+      tl.fromTo("#rays", { rotation: 0 }, { rotation: 40, duration: 7.5, ease: "none" }, 4.1);
+      tl.fromTo("#lab2", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.4)" }, 4.15);
+      spots.forEach((s, i) => tl.fromTo("#c" + i, { y: -1500, rotation: s[2] * 3 }, { y: 0, rotation: s[2], duration: 0.45, ease: "bounce.out" }, 4.2 + i * 0.17));
+      tl.fromTo("#pile", { x: 0 }, { x: 8, duration: 0.05, repeat: 9, yoyo: true, ease: "none", immediateRender: false }, 6.6);
+      tl.fromTo("#cap2 span", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 4.6);
+      tl.to(["#lab2", "#cap2"], { opacity: 0, duration: 0.25 }, 8.15);
+      tl.to("#pile .copy", { scale: 0.2, opacity: 0, x: 0, duration: 0.4, ease: "power2.in", stagger: 0.015 }, 8.1);
+      // 8.4-11.6 s: one hero product, its name and two reasons.
+      tl.fromTo("#hero", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }, 8.4);
+      tl.fromTo("#hero-img", { scale: 1.05 }, { scale: 1.16, duration: 3.2, ease: "none" }, 8.4);
+      tl.fromTo("#pname", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.8);
+      tl.to("#hero", { y: -150, scale: 0.72, duration: 0.5, ease: "power3.inOut" }, 9.2);
+      tl.to("#pname", { y: -220, duration: 0.5, ease: "power3.inOut" }, 9.2);
+      tl.fromTo("#p1", { opacity: 0, x: -900 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.3)" }, 9.5);
+      tl.fromTo("#p2", { opacity: 0, x: -900 }, { opacity: 1, x: 0, duration: 0.45, ease: "back.out(1.3)" }, 10.2);
+      tl.to(["#hero", "#pname", "#pills"], { opacity: 0, duration: 0.25 }, 11.35);
+      tl.to("#rays", { opacity: 0.4, duration: 0.4 }, 11.4);
+      // 11.6-15 s: price and CTA.
+      tl.fromTo("#logo-img", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+      tl.fromTo("#price", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 11.8);
+      tl.fromTo("#cta", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.2);
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 12.8);
+      window.__timelines["main"] = tl;
+      VidzoTemplate.finish(tl);
+    </script>
+  </body>
+</html>

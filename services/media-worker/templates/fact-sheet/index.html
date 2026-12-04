@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"brandName","type":"string","label":"Brand name","default":"Sundrop","maxLength":30},
+  {"id":"productName","type":"string","label":"Product name","default":"Blood Orange Fizz","maxLength":40},
+  {"id":"headline","type":"string","label":"Headline","default":"The truth about our fizz","maxLength":44},
+  {"id":"fact1","type":"string","label":"Fact 1","default":"Made with real fruit","maxLength":34},
+  {"id":"fact2","type":"string","label":"Fact 2","default":"Zero added sugar","maxLength":34},
+  {"id":"fact3","type":"string","label":"Fact 3","default":"Lightly sparkling","maxLength":34},
+  {"id":"fact4","type":"string","label":"Fact 4","default":"Under 40 calories a bottle","maxLength":34},
+  {"id":"trust","type":"string","label":"Promise badge","default":"","maxLength":22},
+  {"id":"price","type":"string","label":"Price","default":"&#8377;79","maxLength":12},
+  {"id":"cta","type":"string","label":"Call to action","default":"Try it at sundrop.in","maxLength":28},
+  {"id":"brand","type":"color","label":"Brand colour","default":"#c2410c"},
+  {"id":"ink","type":"color","label":"Text on brand","default":"#fff4e0"},
+  {"id":"accent","type":"color","label":"Accent colour","default":"#2f3a1f"},
+  {"id":"accentInk","type":"color","label":"Text on accent","default":"#fff4e0"},
+  {"id":"product","type":"string","label":"Product photo","default":"assets/product.webp"},
+  {"id":"logo","type":"string","label":"Logo","default":"assets/logo.svg"}
+]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/preview.js"></script>
+    <style>
+      /* Bundled so the browser preview and the render use the same face (SIL OFL 1.1, assets/OFL-ArchivoBlack.txt). */
+      @font-face { font-family: "Archivo Black"; src: url("assets/ArchivoBlack-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+      /* A plain-spoken fact list: a headline, four facts ticked off one by one, the product, then price and CTA. */
+      :root { --brand: #c2410c; --ink: #fff4e0; --accent: #2f3a1f; --accentInk: #fff4e0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--brand); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink); }
+      #bg { position: absolute; inset: 0; background: linear-gradient(165deg, color-mix(in srgb, var(--brand) 78%, #ffffff) 0%, var(--brand) 42%, color-mix(in srgb, var(--brand) 62%, #000000) 100%); }
+      #sheen { position: absolute; left: -300px; top: -200px; width: 1700px; height: 1100px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,0.22), rgba(255,255,255,0)); }
+      #pedestal { position: absolute; left: 170px; top: 1600px; width: 740px; height: 170px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,0.4), rgba(255,255,255,0)); }
+      #tag { position: absolute; left: 110px; top: 200px; padding: 12px 26px; border-radius: 999px; background: var(--ink); color: var(--brand); font-weight: 900; font-size: 30px; letter-spacing: 0.14em; text-transform: uppercase; }
+      #headline { position: absolute; left: 110px; right: 290px; top: 300px; font-family: "Archivo Black", sans-serif; font-size: 92px; line-height: 1.02; letter-spacing: -0.02em; }
+      #headline .w { display: inline-block; margin-right: 0.22em; }
+      #facts { position: absolute; left: 110px; right: 290px; top: 720px; }
+      .fact { display: flex; align-items: center; gap: 26px; min-height: 118px; font-weight: 800; font-size: 42px; line-height: 1.15; }
+      .check { flex: 0 0 auto; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: var(--ink); }
+      .check svg { width: 40px; height: 40px; overflow: visible; }
+      .check path { fill: none; stroke: var(--brand); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      #card { position: absolute; left: 330px; top: 1230px; width: 400px; height: 480px; border-radius: 38px; background: #ffffff; padding: 14px; box-shadow: 0 50px 100px rgba(0,0,0,0.35); }
+      #card div { width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #f3efe6; }
+      #card img { width: 100%; height: 100%; object-fit: cover; }
+      #stamp { position: absolute; left: 650px; top: 1150px; width: 240px; height: 240px; border-radius: 50%; background: var(--accent); color: var(--accentInk); display: grid; place-items: center; text-align: center; padding: 34px; font-weight: 900; font-size: 32px; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.04em; box-shadow: 0 20px 50px rgba(0,0,0,0.3); outline: 4px dashed color-mix(in srgb, var(--accentInk) 60%, transparent); outline-offset: -16px; }
+      #pname { position: absolute; left: 110px; right: 290px; top: 1090px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 64px; line-height: 1.05; }
+      #endlogo { position: absolute; left: 110px; right: 290px; top: 380px; display: flex; justify-content: center; }
+      #endlogo img { height: 110px; width: auto; }
+      #price { position: absolute; left: 110px; right: 290px; top: 600px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 190px; line-height: 1; letter-spacing: -0.03em; }
+      #cta { position: absolute; left: 110px; right: 290px; top: 900px; height: 150px; border-radius: 999px; background: var(--ink); color: var(--brand); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 46px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="sheen"></div>
+      <div id="pedestal"></div>
+      <div id="tag" class="clip" data-start="0" data-duration="8.6" data-track-index="5"><span data-var-text="brandName">Sundrop</span></div>
+      <div id="headline" class="clip" data-start="0" data-duration="8.6" data-track-index="2"><span id="headline-text" data-var-text="headline">The truth about our fizz</span></div>
+      <div id="facts" class="clip" data-start="2.0" data-duration="6.6" data-track-index="3">
+        <div class="fact" id="f1"><span class="check"><svg viewBox="0 0 40 40"><path pathLength="1" d="M6 21 L 16 31 L 35 9" /></svg></span><span data-var-text="fact1">Made with real fruit</span></div>
+        <div class="fact" id="f2"><span class="check"><svg viewBox="0 0 40 40"><path pathLength="1" d="M6 21 L 16 31 L 35 9" /></svg></span><span data-var-text="fact2">Zero added sugar</span></div>
+        <div class="fact" id="f3"><span class="check"><svg viewBox="0 0 40 40"><path pathLength="1" d="M6 21 L 16 31 L 35 9" /></svg></span><span data-var-text="fact3">Lightly sparkling</span></div>
+        <div class="fact" id="f4"><span class="check"><svg viewBox="0 0 40 40"><path pathLength="1" d="M6 21 L 16 31 L 35 9" /></svg></span><span data-var-text="fact4">Under 40 calories a bottle</span></div>
+      </div>
+      <div id="card" class="clip" data-start="1.4" data-duration="9.9" data-track-index="1"><div><img id="photo" data-var-src="product" src="assets/product.webp" alt="" /></div></div>
+      <div id="stamp" class="clip" data-start="7.6" data-duration="1.2" data-track-index="4"><span data-var-text="trust"></span></div>
+      <div id="pname" class="clip" data-start="9.0" data-duration="2.4" data-track-index="3"><span data-var-text="productName">Blood Orange Fizz</span></div>
+      <div id="endlogo" class="clip" data-start="11.6" data-duration="3.4" data-track-index="5"><img id="logo-img" data-var-src="logo" src="assets/logo.svg" alt="" /></div>
+      <div id="price" class="clip" data-start="11.8" data-duration="3.2" data-track-index="4" data-var-text="price">&#8377;79</div>
+      <div id="cta" class="clip" data-start="12.2" data-duration="2.8" data-track-index="3"><span data-var-text="cta">Try it at sundrop.in</span></div>
+    </div>
+    <script>
+      const v = VidzoTemplate.vars();
+      const ht = document.querySelector("#headline-text");
+      const words = (typeof v.headline === "string" && v.headline.trim() ? v.headline : ht.textContent).trim().split(/\s+/);
+      ht.innerHTML = words.map((w, i) => '<span class="w" id="hw' + i + '"></span>').join("");
+      words.forEach((w, i) => { document.querySelector("#hw" + i).textContent = w; });
+      // The promise badge is optional: with no text it never appears.
+      const hasTrust = typeof v.trust === "string" && v.trust.trim().length > 0;
+      if (!hasTrust) document.querySelector("#stamp").style.display = "none";
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#sheen", { x: 0, y: 0 }, { x: 260, y: 160, duration: 15, ease: "none" }, 0);
+      // 0-2 s: the headline, word by word.
+      tl.fromTo("#tag", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4 }, 0);
+      tl.fromTo("#headline .w", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)", stagger: 0.1 }, 0.2);
+      // 1.4 s: the product rises onto its pedestal.
+      tl.fromTo("#card", { y: 900, rotation: 6 }, { y: 0, rotation: -2, duration: 0.8, ease: "back.out(1.2)" }, 1.4);
+      tl.fromTo("#pedestal", { opacity: 0, scaleX: 0.4 }, { opacity: 1, scaleX: 1, duration: 0.8, ease: "power3.out" }, 1.5);
+      tl.fromTo("#photo", { scale: 1.04 }, { scale: 1.16, duration: 9.9, ease: "none" }, 1.4);
+      // 2-7.6 s: four facts, ticked off one by one.
+      ["#f1", "#f2", "#f3", "#f4"].forEach((f, i) => {
+        const at = 2.1 + i * 1.35;
+        tl.fromTo(f, { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, at);
+        tl.fromTo(f + " .check", { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(2.6)" }, at + 0.1);
+        tl.fromTo(f + " path", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, at + 0.3);
+      });
+      if (hasTrust) {
+        tl.fromTo("#stamp", { scale: 0, rotation: -120 }, { scale: 1, rotation: -12, duration: 0.55, ease: "back.out(1.8)" }, 7.6);
+        tl.to("#stamp", { scale: 0, duration: 0.25, ease: "power2.in" }, 8.5);
+      }
+      // 8.6-11.4 s: the list clears and the product takes centre stage with its name.
+      tl.to(["#headline", "#facts", "#tag"], { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" }, 8.4);
+      tl.to("#card", { y: -760, scale: 1.3, rotation: 0, duration: 0.7, ease: "power3.inOut" }, 8.6);
+      tl.to("#pedestal", { y: -520, duration: 0.7, ease: "power3.inOut" }, 8.6);
+      tl.fromTo("#pname", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.1);
+      tl.to(["#card", "#pname", "#pedestal"], { opacity: 0, duration: 0.25 }, 11.3);
+      // 11.6-15 s: price and CTA.
+      tl.fromTo("#logo-img", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+      tl.fromTo("#price", { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 11.8);
+      tl.fromTo("#cta", { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 12.2);
+      tl.fromTo("#cta", { scale: 1 }, { scale: 1.06, duration: 0.4, ease: "sine.inOut", yoyo: true, repeat: 3, immediateRender: false }, 12.8);
+      window.__timelines["main"] = tl;
+      VidzoTemplate.finish(tl);
+    </script>
+  </body>
+</html>

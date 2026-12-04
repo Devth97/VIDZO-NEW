@@ -21,3 +21,5 @@ __pycache__/
 .cloudflare/
 # Downloaded archives (e.g. old project exports) never belong in the repo
 *.zip
+# Third-party ad clips kept locally as format references only (other brands' footage, never shipped)
+assets new/

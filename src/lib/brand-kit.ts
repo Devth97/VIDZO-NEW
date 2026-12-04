@@ -7,7 +7,7 @@
 export type BrandProduct = { title: string; price: string; oldPrice: string; image: string; description: string; url: string };
 export type BrandKit = { url: string; name: string; tagline: string; description: string; logo: string; brand: string; accent: string; products: BrandProduct[] };
 
-export type TemplateId = 'product-reveal' | 'offer-drop' | 'problem-solution' | 'creator-hook';
+export type TemplateId = 'product-reveal' | 'offer-drop' | 'problem-solution' | 'creator-hook' | 'chalk-talk' | 'expect-reality' | 'fact-sheet';
 export type AdField = { id: string; label: string; max: number; optional?: boolean };
 export type AdTemplate = { id: TemplateId; name: string; job: string; fields: AdField[] };
 
@@ -19,6 +19,10 @@ export const adTemplates: AdTemplate[] = [
   { id: 'offer-drop', name: 'Offer drop', job: 'The offer first, then the product, the code and the price.', fields: [...common, { id: 'offer', label: 'Offer headline', max: 14 }, { id: 'offerLine', label: 'Offer detail', max: 32 }, { id: 'code', label: 'Discount code', max: 16, optional: true }, { id: 'validity', label: 'Offer terms', max: 32, optional: true }, ...close, { id: 'oldPrice', label: 'Was price', max: 12, optional: true }] },
   { id: 'creator-hook', name: 'Creator hook', job: 'An AI presenter opens with your hook, then the product, two benefits and the price. Labelled as AI.', fields: [...common, { id: 'hook', label: 'Presenter hook', max: 48 }, { id: 'line2', label: 'Second line', max: 40 }, { id: 'benefit1', label: 'Benefit 1', max: 28 }, { id: 'benefit2', label: 'Benefit 2', max: 28 }, ...close] },
   { id: 'problem-solution', name: 'Problem to fix', job: 'Name the problem, flood in the brand, show the fix and two proof points.', fields: [...common, { id: 'problem', label: 'The problem', max: 44 }, { id: 'problemDetail', label: 'Problem detail', max: 40 }, { id: 'solution', label: 'The fix', max: 40 }, { id: 'benefit1', label: 'Benefit 1', max: 28 }, { id: 'benefit2', label: 'Benefit 2', max: 28 }, ...close] },
+  // Structures studied from short-form ads that spread widely; the motion, layout and copy are VIDZO's own.
+  { id: 'chalk-talk', name: 'Chalk talk', job: 'A word is chalked on a board, your product is circled, three benefits are ticked off, then the price.', fields: [...common, { id: 'word', label: 'Chalk word', max: 10 }, { id: 'line', label: 'Caption line', max: 36 }, { id: 'benefit1', label: 'Benefit 1', max: 26 }, { id: 'benefit2', label: 'Benefit 2', max: 26 }, { id: 'benefit3', label: 'Benefit 3', max: 26 }, ...close] },
+  { id: 'expect-reality', name: 'Expectation vs reality', job: 'One product, then a screen full of it. Then two reasons and the price.', fields: [...common, { id: 'expectation', label: 'Expectation line', max: 34 }, { id: 'reality', label: 'Reality line', max: 34 }, { id: 'benefit1', label: 'Benefit 1', max: 28 }, { id: 'benefit2', label: 'Benefit 2', max: 28 }, ...close] },
+  { id: 'fact-sheet', name: 'Fact list', job: 'A plain headline and four facts ticked off one by one, then the product and the price.', fields: [...common, { id: 'headline', label: 'Headline', max: 44 }, { id: 'fact1', label: 'Fact 1', max: 34 }, { id: 'fact2', label: 'Fact 2', max: 34 }, { id: 'fact3', label: 'Fact 3', max: 34 }, { id: 'fact4', label: 'Fact 4', max: 34 }, { id: 'trust', label: 'Promise badge', max: 22, optional: true }, ...close] },
 ];
 
 /** AI-generated presenter stills made by the VIDZO team (fictional people; see creators-provenance.txt). */
@@ -156,7 +160,7 @@ const domainOf = (url: string) => { try { return new URL(url).hostname.replace(/
 export type AdVariables = Record<string, string>;
 /** A first draft of every field for a template. Gaps are left as visible placeholders for the user to fill. */
 export function draftAd(t: TemplateId, kit: BrandKit, product: BrandProduct): AdVariables {
-  const b = benefitsFrom(product.description || kit.description, 3, t === 'problem-solution' ? 28 : 32);
+  const b = benefitsFrom(product.description || kit.description, t === 'fact-sheet' ? 4 : 3, t === 'chalk-talk' ? 26 : t === 'problem-solution' || t === 'expect-reality' ? 28 : t === 'fact-sheet' ? 34 : 32);
   const domain = domainOf(kit.url);
   const base: AdVariables = {
     brandName: fit(kit.name, 30), productName: fit(product.title, 40), price: product.price || 'Add price', oldPrice: product.oldPrice,
@@ -166,6 +170,9 @@ export function draftAd(t: TemplateId, kit: BrandKit, product: BrandProduct): Ad
   };
   if (t === 'product-reveal') return { ...base, hook: fit(kit.tagline && kit.tagline !== kit.name ? kit.tagline : 'Meet ' + product.title, 48), benefit1: b[0] ?? 'Add a benefit', benefit2: b[1] ?? 'Add a benefit', benefit3: b[2] ?? 'Add a benefit' };
   if (t === 'creator-hook') return { ...base, presenter: presenterFor(kit.name + product.title), hook: fit(kit.tagline && kit.tagline !== kit.name ? kit.tagline : 'Have you tried ' + product.title + '?', 48), line2: fit(b[0] ?? product.title, 40), benefit1: b[1] ?? 'Add a benefit', benefit2: b[2] ?? 'Add a benefit' };
+  if (t === 'chalk-talk') return { ...base, word: 'WHY THIS?', line: fit(kit.tagline && kit.tagline !== kit.name ? kit.tagline : product.title, 36), benefit1: b[0] ?? 'Add a benefit', benefit2: b[1] ?? 'Add a benefit', benefit3: b[2] ?? 'Add a benefit' };
+  if (t === 'expect-reality') return { ...base, expectation: 'Add the expectation', reality: 'Add the reality', benefit1: b[0] ?? 'Add a benefit', benefit2: b[1] ?? 'Add a benefit' };
+  if (t === 'fact-sheet') return { ...base, headline: fit('The truth about ' + product.title, 44), fact1: b[0] ?? 'Add a fact', fact2: b[1] ?? 'Add a fact', fact3: b[2] ?? 'Add a fact', fact4: b[3] ?? 'Add a fact', trust: '' };
   if (t === 'offer-drop') return { ...base, offer: product.oldPrice ? percentOff(product.price, product.oldPrice) || 'NOW ON' : 'NEW', offerLine: fit('on ' + product.title, 32), code: '', validity: '' };
   return { ...base, problem: 'Add the problem it solves', problemDetail: '', solution: fit(b[0] ?? product.title, 40), benefit1: b[1] ?? 'Add a benefit', benefit2: b[2] ?? 'Add a benefit' };
 }
@@ -187,5 +194,8 @@ export function sampleKit(): BrandKit {
 /** The still frame used for posters and reduced motion: the product shot is on screen in every template. */
 export const POSTER_AT = 4.5;
 /** Live preview URL. `paused` starts on a still frame (`at` seconds) instead of playing; see templates/_shared/preview.js. */
+/** Templates whose product shot lands later than POSTER_AT pick their own still. */
+const posters: Partial<Record<TemplateId, number>> = { 'expect-reality': 7 };
+export const posterAt = (t: TemplateId) => posters[t] ?? POSTER_AT;
 export const previewUrl = (t: TemplateId, v: AdVariables, o: { paused?: boolean; at?: number } = {}) =>
-  `/ad-templates/${t}/index.html?preview${o.paused ? `&paused&at=${o.at ?? POSTER_AT}` : ''}#${encodeURIComponent(JSON.stringify(v))}`;
+  `/ad-templates/${t}/index.html?preview${o.paused ? `&paused&at=${o.at ?? posterAt(t)}` : ''}#${encodeURIComponent(JSON.stringify(v))}`;
